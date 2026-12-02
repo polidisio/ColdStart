@@ -137,3 +137,12 @@ html.dark .astro-code span {
 .prose-article p:has(> img) img {
   @apply my-0 h-[26rem] w-auto max-w-none shrink-0;
 }
+
+/* Diagramas SVG a ancho completo (alt que empieza por "Diagrama") */
+.prose-article p:has(> img[alt^='Diagrama']) {
+  @apply block overflow-visible;
+}
+
+.prose-article p:has(> img[alt^='Diagrama']) img {
+  @apply my-6 h-auto w-full max-w-full bg-white;
+}

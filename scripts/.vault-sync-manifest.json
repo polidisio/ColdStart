@@ -1,9 +1,10 @@
 {
-  "slugs": [
+  "projects": [
     "apple-music-cli",
     "daily-quotes",
     "exiftool-cli",
     "filesizer",
+    "homelab",
     "llmbox",
     "markdown-notes",
     "mybartrack",
@@ -14,5 +15,8 @@
     "synctrackers",
     "thinkdeck-study",
     "trackhobbies"
+  ],
+  "posts": [
+    "home-assistant-y-homelab"
   ]
 }
