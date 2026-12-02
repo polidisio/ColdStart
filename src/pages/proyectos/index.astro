@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import { getAllProjects, getPublishedPosts } from '../../lib/content';
 
 const projects = await getAllProjects();
@@ -17,14 +18,9 @@ for (const post of posts) {
   title="Proyectos"
   description="Fichas técnicas y estado actual de los proyectos documentados en Cold Start."
 >
-  <header class="max-w-2xl">
-    <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-      Proyectos
-    </h1>
-    <p class="mt-2 text-base text-zinc-600 dark:text-zinc-400">
-      Aplicaciones, utilidades y herramientas CLI en desarrollo o producción. Cada proyecto agrupa sus artículos técnicos ordenados cronológicamente.
-    </p>
-  </header>
+  <PageHeader label="proyectos" title="Proyectos">
+    Aplicaciones, utilidades y herramientas CLI en desarrollo o producción. Cada proyecto agrupa sus artículos técnicos ordenados cronológicamente.
+  </PageHeader>
 
   <div class="mt-8 grid gap-6 sm:grid-cols-2">
     {

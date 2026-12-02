@@ -29,13 +29,13 @@ const projectPosts = allPosts
 ---
 
 <BaseLayout title={title} description={summary} image={cover}>
-  <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-zinc-500 dark:text-zinc-400">
-    <a href="/proyectos" class="hover:text-zinc-950 dark:hover:text-zinc-100">← Todos los proyectos</a>
+  <nav aria-label="Ruta de navegación" class="mb-4 font-mono text-sm text-slate-600 dark:text-zinc-400">
+    <a href="/proyectos" class="inline-flex min-h-11 items-center hover:text-sky-700 hover:underline dark:hover:text-sky-300">← cd ../proyectos</a>
   </nav>
 
-  <header class="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/60">
+  <header class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/60">
     <div class="flex flex-wrap items-center gap-3 text-xs">
-      <span class="font-mono font-medium text-zinc-600 dark:text-zinc-300">{platform}</span>
+      <span class="font-mono font-medium text-slate-600 dark:text-zinc-300">{platform}</span>
       <span
         class:list={[
           'inline-flex items-center rounded-full px-2.5 py-0.5 font-medium ring-1 ring-inset capitalize',
@@ -46,11 +46,11 @@ const projectPosts = allPosts
       </span>
     </div>
 
-    <h1 class="mt-3 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
+    <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl dark:text-zinc-50">
       {title}
     </h1>
 
-    <p class="mt-3 text-base leading-7 text-zinc-600 dark:text-zinc-400">
+    <p class="mt-4 text-lg leading-8 text-slate-600 dark:text-zinc-400">
       {summary}
     </p>
 
@@ -62,7 +62,7 @@ const projectPosts = allPosts
               href={repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-50 transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+              class="inline-flex items-center min-h-11 gap-1.5 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white shadow-lg shadow-sky-700/25 transition-colors hover:bg-sky-800 dark:bg-sky-400 dark:text-zinc-950 dark:shadow-sky-400/20 dark:hover:bg-sky-300"
             >
               Repositorio GitHub ↗
             </a>
@@ -72,7 +72,7 @@ const projectPosts = allPosts
               href={appStoreUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              class="inline-flex items-center min-h-11 gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-400 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-sky-400/60 dark:hover:text-sky-300"
             >
               App Store ↗
             </a>
@@ -83,7 +83,7 @@ const projectPosts = allPosts
 
     {
       cover && (
-        <div class="mt-6 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-800">
           <img src={cover} alt={`Portada de ${title}`} class="w-full object-cover" />
         </div>
       )
@@ -91,7 +91,7 @@ const projectPosts = allPosts
 
     {
       project.body && project.body.trim().length > 0 && (
-        <div class="prose-article mt-6 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <div class="prose-article mt-6 border-t border-slate-200 pt-6 dark:border-zinc-800">
           <Content />
         </div>
       )
@@ -100,22 +100,22 @@ const projectPosts = allPosts
 
   <section class="mt-12">
     <div class="flex items-baseline justify-between">
-      <h2 class="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-950 dark:text-zinc-50">
         Evolución y artículos ({projectPosts.length})
       </h2>
-      <span class="text-xs text-zinc-500 dark:text-zinc-400">Orden cronológico</span>
+      <span class="font-mono text-xs text-slate-600 dark:text-zinc-400">Orden cronológico</span>
     </div>
 
     {
       projectPosts.length === 0 ? (
-        <p class="mt-4 rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+        <p class="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-600 dark:border-zinc-800 dark:text-zinc-400">
           Aún no hay artículos publicados para este proyecto.
         </p>
       ) : (
         <ol class="mt-5 space-y-4">
           {projectPosts.map((post, index) => (
             <li class="relative">
-              <div class="mb-1.5 flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div class="mb-1.5 flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-zinc-400">
                 <span>#{String(index + 1).padStart(2, '0')}</span>
                 <span>·</span>
                 <span>{formatDate(post.data.pubDate)}</span>

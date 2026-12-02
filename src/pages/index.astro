@@ -15,47 +15,65 @@ for (const post of posts) {
   postCountByProject.set(pid, (postCountByProject.get(pid) ?? 0) + 1);
 }
 
+const tagCount = new Set(posts.flatMap((p) => p.data.tags)).size;
 const featuredProjects = projects.slice(0, 4);
 const latestPosts = posts.slice(0, 6);
 ---
 
 <BaseLayout>
-  <section class="py-6 sm:py-10">
-    <div class="max-w-2xl">
-      <p class="font-mono text-xs font-medium uppercase tracking-widest text-sky-600 dark:text-sky-400">
-        {SITE.url.replace('https://', '')}
+  <section class="py-8 sm:py-14">
+    <div class="max-w-3xl">
+      <p class="font-mono text-sm text-slate-600 dark:text-zinc-400">
+        <span class="text-sky-700 dark:text-sky-400">~/{SITE.name.toLowerCase().replace(/\s+/g, '')}</span>
+        <span aria-hidden="true"> $ </span>cat README.md
       </p>
-      <h1 class="mt-3 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
-        {SITE.name}
+      <h1 class="mt-4 text-5xl font-bold tracking-tight text-slate-950 sm:text-7xl dark:text-zinc-50">
+        <span class="bg-gradient-to-r from-sky-700 to-indigo-600 bg-clip-text text-transparent dark:from-sky-300 dark:to-indigo-300">{SITE.name}</span>
       </h1>
-      <p class="mt-3 text-lg text-zinc-600 dark:text-zinc-400">
+      <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl dark:text-zinc-400">
         {SITE.subtitle}. Documentación técnica, decisiones de arquitectura y bitácora de mis proyectos de software.
       </p>
-      <div class="mt-6 flex flex-wrap gap-3">
+      <div class="mt-8 flex flex-wrap gap-3">
         <a
           href="/proyectos"
-          class="inline-flex items-center rounded-xl bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-50 transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          class="inline-flex min-h-11 items-center rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white shadow-lg shadow-sky-700/25 transition-colors hover:bg-sky-800 dark:bg-sky-400 dark:text-zinc-950 dark:shadow-sky-400/20 dark:hover:bg-sky-300"
         >
           Explorar proyectos
         </a>
         <a
           href="/articulos"
-          class="inline-flex items-center rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:border-sky-400 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-sky-400/60 dark:hover:text-sky-300"
         >
           Leer artículos
         </a>
       </div>
     </div>
+
+    <dl class="mt-12 grid max-w-xl grid-cols-3 divide-x divide-slate-200 rounded-2xl border border-slate-200 bg-white/70 font-mono dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/40">
+      {
+        [
+          { label: 'proyectos', value: projects.length },
+          { label: 'artículos', value: posts.length },
+          { label: 'etiquetas', value: tagCount },
+        ].map((s) => (
+          <div class="px-4 py-4 sm:px-6">
+            <dd class="text-3xl font-bold tabular-nums text-slate-950 dark:text-zinc-50">{s.value}</dd>
+            <dt class="mt-1 text-xs text-slate-600 dark:text-zinc-400">{s.label}</dt>
+          </div>
+        ))
+      }
+    </dl>
   </section>
 
   <section class="mt-10">
     <div class="flex items-baseline justify-between">
-      <h2 class="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+      <h2 class="flex items-baseline gap-3 text-2xl font-bold tracking-tight text-slate-950 dark:text-zinc-50">
+        <span class="font-mono text-sm font-medium text-sky-700 dark:text-sky-400" aria-hidden="true">01</span>
         Proyectos destacados
       </h2>
       <a
         href="/proyectos"
-        class="text-sm font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+        class="inline-flex min-h-11 items-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
       >
         Ver todos →
       </a>
@@ -75,12 +93,13 @@ const latestPosts = posts.slice(0, 6);
 
   <section class="mt-14">
     <div class="flex items-baseline justify-between">
-      <h2 class="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+      <h2 class="flex items-baseline gap-3 text-2xl font-bold tracking-tight text-slate-950 dark:text-zinc-50">
+        <span class="font-mono text-sm font-medium text-sky-700 dark:text-sky-400" aria-hidden="true">02</span>
         Últimos artículos
       </h2>
       <a
         href="/articulos"
-        class="text-sm font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300"
+        class="inline-flex min-h-11 items-center text-sm font-medium text-sky-700 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
       >
         Archivo completo →
       </a>

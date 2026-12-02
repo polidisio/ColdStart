@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import { getPublishedPosts } from '../../lib/content';
 
 const posts = await getPublishedPosts();
@@ -21,24 +22,19 @@ const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => {
   title="Etiquetas"
   description="Índice de etiquetas y temas técnicos publicados en Cold Start."
 >
-  <header class="max-w-2xl">
-    <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-      Etiquetas
-    </h1>
-    <p class="mt-2 text-base text-zinc-600 dark:text-zinc-400">
-      Explora los artículos agrupados por tecnología, lenguaje o plataforma.
-    </p>
-  </header>
+  <PageHeader label="etiquetas" title="Etiquetas">
+    Explora los artículos agrupados por tecnología, lenguaje o plataforma.
+  </PageHeader>
 
   <div class="mt-8 flex flex-wrap gap-3">
     {
       sortedTags.map(([tag, count]) => (
         <a
           href={`/articulos?etiqueta=${encodeURIComponent(tag)}`}
-          class="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:text-sky-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:text-sky-400"
+          class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:border-sky-400 hover:text-sky-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-200 dark:hover:border-sky-400/50 dark:hover:text-sky-300"
         >
           <span class="font-mono">#{tag}</span>
-          <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+          <span class="rounded-md bg-sky-50 px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
             {count}
           </span>
         </a>

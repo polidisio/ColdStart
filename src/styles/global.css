@@ -2,14 +2,47 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
   body {
-    @apply bg-zinc-50 text-zinc-900 antialiased transition-colors duration-150 dark:bg-zinc-950 dark:text-zinc-100;
+    @apply bg-slate-50 text-slate-900 antialiased transition-colors duration-150 dark:bg-zinc-950 dark:text-zinc-100;
+    background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 165, 233, 0.08), transparent);
+    background-repeat: no-repeat;
+  }
+
+  html.dark body {
+    background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.06), transparent);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #0369a1; /* sky-700 */
+  outline-offset: 2px;
+}
+
+html.dark :focus-visible {
+  outline-color: #38bdf8; /* sky-400 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -22,15 +55,15 @@ html.dark .astro-code span {
 
 /* Clean prose typography for rendered Markdown */
 .prose-article {
-  @apply text-zinc-800 dark:text-zinc-200 leading-relaxed;
+  @apply text-slate-800 dark:text-zinc-200 leading-relaxed;
 }
 
 .prose-article h2 {
-  @apply mt-10 mb-4 text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 scroll-mt-24;
+  @apply mt-10 mb-4 text-2xl font-bold tracking-tight text-slate-950 dark:text-zinc-50 scroll-mt-24;
 }
 
 .prose-article h3 {
-  @apply mt-8 mb-3 text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 scroll-mt-24;
+  @apply mt-8 mb-3 text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100 scroll-mt-24;
 }
 
 .prose-article p {
@@ -46,21 +79,21 @@ html.dark .astro-code span {
 }
 
 .prose-article li > strong {
-  @apply text-zinc-950 dark:text-zinc-50;
+  @apply text-slate-950 dark:text-zinc-50;
 }
 
 .prose-article a {
-  @apply font-medium text-sky-600 underline decoration-sky-600/30 underline-offset-4 hover:decoration-sky-600 dark:text-sky-400 dark:decoration-sky-400/30 dark:hover:decoration-sky-400;
+  @apply font-medium text-sky-700 underline decoration-sky-700/30 underline-offset-4 hover:decoration-sky-700 dark:text-sky-400 dark:decoration-sky-400/30 dark:hover:decoration-sky-400;
 }
 
 .prose-article code:not(pre code) {
-  @apply rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100;
+  @apply rounded-md border border-sky-200/70 bg-sky-50/80 px-1.5 py-0.5 font-mono text-sm text-sky-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100;
 }
 
 .prose-article pre {
-  @apply relative my-6 overflow-x-auto rounded-xl border border-zinc-200 p-4 text-sm leading-6 dark:border-zinc-800;
+  @apply relative my-6 overflow-x-auto rounded-xl border border-slate-200/90 p-4 text-sm leading-6 shadow-sm dark:border-zinc-800 dark:shadow-none;
 }
 
 .prose-article blockquote {
-  @apply my-6 border-l-4 border-sky-500 pl-4 italic text-zinc-600 dark:text-zinc-400;
+  @apply my-6 border-l-4 border-sky-500 pl-4 italic text-slate-600 dark:text-zinc-400;
 }

@@ -53,6 +53,14 @@ const ogImageUrl = image ? new URL(image, SITE.url).toString() : undefined;
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
 
+    <!-- Fonts: IBM Plex Sans (UI/body) + JetBrains Mono (code/accents) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+
     <!-- Prevent theme flash -->
     <script is:inline>
       (() => {
@@ -65,8 +73,14 @@ const ogImageUrl = image ? new URL(image, SITE.url).toString() : undefined;
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-sky-700 focus:shadow-lg dark:focus:bg-zinc-900 dark:focus:text-sky-400"
+    >
+      Saltar al contenido
+    </a>
     <Navbar />
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 sm:px-6">
+    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 sm:px-6">
       <slot />
     </main>
     <Footer />
