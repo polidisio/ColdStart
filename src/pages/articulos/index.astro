@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getAllProjects, getPublishedPosts } from '../../lib/content';
+
+const projects = await getAllProjects();
+const posts = await getPublishedPosts();
+
+const projectMap = new Map(projects.map((p) => [p.id, p]));
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, b) =>
+  a.localeCompare(b, 'es'),
+);
+---
+
+<BaseLayout
+  title="Artículos"
+  description="Listado completo de artículos técnicos filtrables por proyecto y etiqueta."
+>
+  <header class="max-w-2xl">
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+      Artículos
+    </h1>
+    <p class="mt-2 text-base text-zinc-600 dark:text-zinc-400">
+      Notas técnicas, arquitectura y aprendizajes. Filtra por proyecto o etiqueta sin recargar la página.
+    </p>
+  </header>
+
+  <section
+    aria-label="Filtros de artículos"
+    class="mt-8 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60"
+  >
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Proyecto
+      </p>
+      <div class="mt-2 flex flex-wrap gap-2" id="filter-projects">
+        <button
+          type="button"
+          data-filter-project="all"
+          class="filter-btn rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium transition-colors dark:border-zinc-700"
+        >
+          Todos
+        </button>
+        {
+          projects.map((project) => (
+            <button
+              type="button"
+              data-filter-project={project.data.slug}
+              class="filter-btn rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium transition-colors dark:border-zinc-700"
+            >
+              {project.data.title}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        Etiqueta
+      </p>
+      <div class="mt-2 flex flex-wrap gap-1.5" id="filter-tags">
+        <button
+          type="button"
+          data-filter-tag="all"
+          class="filter-btn rounded-lg border border-zinc-200 px-2.5 py-1 font-mono text-xs transition-colors dark:border-zinc-700"
+        >
+          todas
+        </button>
+        {
+          allTags.map((tag) => (
+            <button
+              type="button"
+              data-filter-tag={tag}
+              class="filter-btn rounded-lg border border-zinc-200 px-2.5 py-1 font-mono text-xs transition-colors dark:border-zinc-700"
+            >
+              #{tag}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+      <span id="filter-count">Mostrando {posts.length} artículos</span>
+      <button
+        id="filter-reset"
+        type="button"
+        class="hidden font-medium text-sky-600 hover:underline dark:text-sky-400"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  </section>
+
+  <div id="posts-grid" class="mt-6 grid gap-4">
+    {
+      posts.map((post) => {
+        const project = projectMap.get(post.data.project.id);
+        const projectSlug = project?.data.slug ?? post.data.project.id;
+        return (
+          <div
+            class="post-item"
+            data-project={projectSlug}
+            data-tags={post.data.tags.join(',')}
+          >
+            <PostCard post={post} project={project} />
+          </div>
+        );
+      })
+    }
+  </div>
+
+  <p
+    id="empty-filter-state"
+    class="mt-6 hidden rounded-2xl border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400"
+  >
+    No hay artículos que coincidan con la combinación de filtros seleccionada.
+  </p>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    let activeProject = params.get('proyecto') || 'all';
+    let activeTag = params.get('etiqueta') || 'all';
+
+    const projectBtns = Array.from(document.querySelectorAll('[data-filter-project]'));
+    const tagBtns = Array.from(document.querySelectorAll('[data-filter-tag]'));
+    const items = Array.from(document.querySelectorAll('.post-item'));
+    const countEl = document.getElementById('filter-count');
+    const resetBtn = document.getElementById('filter-reset');
+    const emptyEl = document.getElementById('empty-filter-state');
+
+    const activeClasses = ['bg-zinc-950', 'text-zinc-50', 'border-zinc-950', 'dark:bg-zinc-100', 'dark:text-zinc-950', 'dark:border-zinc-100'];
+    const inactiveClasses = ['bg-transparent', 'text-zinc-600', 'hover:bg-zinc-100', 'dark:text-zinc-300', 'dark:hover:bg-zinc-800'];
+
+    function setButtonState(btn, isActive) {
+      btn.classList.remove(...activeClasses, ...inactiveClasses);
+      btn.classList.add(...(isActive ? activeClasses : inactiveClasses));
+      btn.setAttribute('aria-pressed', String(isActive));
+    }
+
+    function applyFilters() {
+      let visible = 0;
+
+      items.forEach((item) => {
+        const itemProject = item.getAttribute('data-project') || '';
+        const itemTags = (item.getAttribute('data-tags') || '').split(',').filter(Boolean);
+
+        const matchesProject = activeProject === 'all' || itemProject === activeProject;
+        const matchesTag = activeTag === 'all' || itemTags.includes(activeTag);
+        const show = matchesProject && matchesTag;
+
+        item.classList.toggle('hidden', !show);
+        if (show) visible += 1;
+      });
+
+      projectBtns.forEach((btn) =>
+        setButtonState(btn, btn.getAttribute('data-filter-project') === activeProject),
+      );
+      tagBtns.forEach((btn) =>
+        setButtonState(btn, btn.getAttribute('data-filter-tag') === activeTag),
+      );
+
+      if (countEl) {
+        countEl.textContent = `Mostrando ${visible} ${visible === 1 ? 'artículo' : 'artículos'}`;
+      }
+
+      const hasFilters = activeProject !== 'all' || activeTag !== 'all';
+      if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilters);
+      if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+
+      const nextParams = new URLSearchParams();
+      if (activeProject !== 'all') nextParams.set('proyecto', activeProject);
+      if (activeTag !== 'all') nextParams.set('etiqueta', activeTag);
+      const query = nextParams.toString();
+      const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+      window.history.replaceState(null, '', nextUrl);
+    }
+
+    projectBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeProject = btn.getAttribute('data-filter-project') || 'all';
+        applyFilters();
+      });
+    });
+
+    tagBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTag = btn.getAttribute('data-filter-tag') || 'all';
+        applyFilters();
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        activeProject = 'all';
+        activeTag = 'all';
+        applyFilters();
+      });
+    }
+
+    applyFilters();
+  })();
+</script>

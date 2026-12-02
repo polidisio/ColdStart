@@ -1,0 +1,30 @@
+# Plan de Ejecución — WebBlog
+
+- [x] **Fase 1:** Inicialización y configuración de Cloudflare
+  - [x] Proyecto Astro + TypeScript (`strict`) + Tailwind CSS (`@tailwindcss/vite`)
+  - [x] Instalación de `wrangler` en `devDependencies` y script `preview:cf` en `package.json`
+  - [x] Configuración de `output: 'static'` en `astro.config.mjs` y `wrangler.jsonc` para Workers Static Assets
+  - [x] Documentación en `claude.md` con Best Practices for Coding Agents
+  - [x] Verificación de `npm run build` (completado en 201ms, `dist/index.html` generado)
+  - [ ] Confirmación del usuario para pasar a Fase 2
+- [x] **Fase 2:** Arquitectura de datos y contenido de ejemplo (`src/content.config.ts`, `projects`, `posts`)
+  - [x] Configuración de `src/config/site.ts` con los datos de **Cold Start** (`coldstart.saraiba.eu`)
+  - [x] Definición de colecciones `projects` y `posts` con `glob` loader y `zod` (`astro/zod`) en `src/content.config.ts`
+  - [x] 2 proyectos de ejemplo (`pulso-ios`, `saraiba-cli`) + portadas SVG en `public/images/projects/`
+  - [x] 3 artículos técnicos en Markdown asociados a los proyectos
+  - [x] Verificación de `npm run build` (`[content] Synced content`, `exit code 0`)
+  - [ ] Confirmación del usuario para pasar a Fase 3
+- [x] **Fase 3:** Diseño UI, componentes, páginas, tema claro/oscuro, filtrado, 404, RSS y Sitemap
+  - [x] `astro.config.mjs` con `site`, `output: 'static'` y Shiki dual-theme (`github-light` / `github-dark`)
+  - [x] `src/styles/global.css` con Tailwind v4 (`@custom-variant dark`) y tipografía `.prose-article`
+  - [x] `src/lib/content.ts` (helpers de consulta, fechas, tiempo de lectura y estados)
+  - [x] `src/layouts/BaseLayout.astro` (SEO/OpenGraph dinámico, prevención de FOUC de tema)
+  - [x] Componentes: `Navbar.astro`, `Footer.astro`, `ProjectCard.astro`, `PostCard.astro`, `TableOfContents.astro`
+  - [x] Páginas: `/`, `/proyectos`, `/proyectos/[slug]`, `/articulos`, `/articulos/[slug]`, `/etiquetas`, `/404.html`, `/rss.xml`, `/sitemap.xml`
+  - [x] Verificación de `npm run build` (`10 page(s) built in 697ms`, todas las rutas en `dist/`)
+  - [x] Confirmación del usuario para pasar a Fase 4
+- [x] **Fase 4:** Conexión con GitHub y despliegue en Cloudflare
+  - [x] `.gitignore` actualizado con `.wrangler/`, `.dev.vars` y `dist/`
+  - [x] Repositorio Git inicializado en rama `main`
+  - [x] Verificación final de `npm run build`
+  - [x] Guía de subida a GitHub y conexión en Cloudflare Workers & Pages

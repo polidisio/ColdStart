@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <rect width="800" height="420" rx="16" fill="#0F172A"/>
+  <path d="M0 310 Q 180 260 320 310 T 620 280 T 800 220" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <path d="M0 340 Q 200 290 360 335 T 660 305 T 800 260" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <rect x="64" y="64" width="56" height="56" rx="14" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+  <path d="M80 92 H88 L93 78 L99 106 L104 92 H108" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="176" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700">Pulso</text>
+  <text x="64" y="214" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="18">iOS &amp; macOS · Arquitectura Local-First</text>
+</svg>
