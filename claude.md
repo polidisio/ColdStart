@@ -22,6 +22,15 @@ Blog técnico estático construido con **Astro**, **TypeScript** y **Tailwind CS
 - **Fase 2:** Arquitectura de datos (`src/content/config.ts`) y contenido de ejemplo (`projects` y `posts`).
 - **Fase 3:** Diseño UI, componentes, páginas, tema claro/oscuro, filtrado interactivo, 404, RSS y Sitemap.
 - **Fase 4:** Conexión con GitHub e instrucciones de despliegue continuo en Cloudflare Workers & Pages.
+- **Fase 5:** Proyectos generados desde el vault de Obsidian (ver sección siguiente).
+
+## Contenido desde Obsidian
+
+Los proyectos (`src/content/projects/*.md`) y sus imágenes (`public/images/projects/`) son **ficheros generados**: no se editan a mano. La fuente es el vault Saraiba, carpeta `notes/projects/apps/` (cada nota con `blog.publish: true`; guía en su `README.md`).
+
+- `npm run sync:vault` regenera todo desde el vault (en local; el build de Cloudflare no necesita el vault).
+- Después: `npm run build`, commit y push.
+- Los artículos (`src/content/posts/`) se escriben directamente en el repo y deben referenciar un proyecto existente (`project: "<slug>"`).
 
 ---
 

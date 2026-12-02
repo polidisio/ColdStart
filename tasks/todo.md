@@ -28,3 +28,11 @@
   - [x] Repositorio Git inicializado en rama `main`
   - [x] Verificación final de `npm run build`
   - [x] Guía de subida a GitHub y conexión en Cloudflare Workers & Pages
+- [x] **Fase 5:** Proyectos desde el vault de Obsidian (2026-12-02)
+  - [x] 14 proyectos de saraiba.eu importados como notas del vault (`notes/projects/apps/`) con resumen, características, capturas y manual
+  - [x] `scripts/sync-vault.mjs` (`npm run sync:vault`): vault -> `src/content/projects/` + `public/images/projects/`
+  - [x] Esquema ampliado (`icon`, `websiteUrl`, `privacyUrl`), tarjeta con icono, ficha con enlaces, índice y manual
+  - [x] Ejemplos eliminados (2 proyectos, 3 artículos, 2 portadas SVG)
+  - [x] Estado y enlace de App Store verificados con App Store Connect (solo lectura)
+  - [x] Verificación de `npm run build` (19 páginas, 0 anclas rotas, 0 imágenes faltantes)
+  - [ ] Revisión y push por parte del usuario

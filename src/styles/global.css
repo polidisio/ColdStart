@@ -97,3 +97,43 @@ html.dark .astro-code span {
 .prose-article blockquote {
   @apply my-6 border-l-4 border-sky-500 pl-4 italic text-slate-600 dark:text-zinc-400;
 }
+
+/* Manuales y fichas de proyecto: encabezados profundos, tablas, imágenes y capturas */
+.prose-article h4 {
+  @apply mt-6 mb-2 text-lg font-semibold text-slate-900 dark:text-zinc-100 scroll-mt-24;
+}
+
+.prose-article h5,
+.prose-article h6 {
+  @apply mt-5 mb-2 text-base font-semibold text-slate-900 dark:text-zinc-100 scroll-mt-24;
+}
+
+.prose-article table {
+  @apply my-6 block w-full overflow-x-auto text-sm;
+  border-collapse: collapse;
+}
+
+.prose-article th {
+  @apply border-b-2 border-slate-300 px-3 py-2 text-left font-semibold text-slate-900 dark:border-zinc-700 dark:text-zinc-100;
+}
+
+.prose-article td {
+  @apply border-b border-slate-200 px-3 py-2 align-top dark:border-zinc-800;
+}
+
+.prose-article hr {
+  @apply my-8 border-slate-200 dark:border-zinc-800;
+}
+
+.prose-article img {
+  @apply my-6 rounded-xl border border-slate-200 dark:border-zinc-800;
+}
+
+/* Imágenes consecutivas en un mismo párrafo = fila de capturas con scroll horizontal */
+.prose-article p:has(> img) {
+  @apply flex gap-4 overflow-x-auto pb-2;
+}
+
+.prose-article p:has(> img) img {
+  @apply my-0 h-[26rem] w-auto max-w-none shrink-0;
+}
