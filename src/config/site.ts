@@ -4,7 +4,7 @@ export const SITE = {
   description:
     'Blog técnico sobre desarrollo de software, arquitectura cloud, apps nativas para Apple y herramientas CLI.',
   url: 'https://coldstart.saraiba.eu',
-  githubRepo: 'https://github.com/saraiba/ColdStart',
+  githubRepo: 'https://github.com/polidisio/ColdStart',
   author: 'Saraiba',
   lang: 'es',
 } as const;
