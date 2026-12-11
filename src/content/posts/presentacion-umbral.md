@@ -40,3 +40,5 @@ Los hitos 1 a 4 están implementados: el bucle completo del MVP ya se puede juga
 Ahora estoy en el hito 5, arte y sonido. Ya están integrados el arte de evidencias, mapa, salas, sucesos y reclutas, el sistema de sonido, el postproceso (grading, viñeta y glow selectivo) y el juice de combate que hace que los impactos se sientan. Quedan por delante los efectos de la Señal, la lluvia y el puerto, la música y las animaciones.
 
 No hay fecha de lanzamiento ni precio: prefiero no prometer nada hasta que el juego esté donde quiero. Lo que sí habrá es más artículos aquí contando cómo avanza, qué decisiones tomo y qué tropiezos me encuentro por el camino.
+
+[Read in English](/articulos/presentacion-umbral-en/)
