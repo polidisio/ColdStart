@@ -48,6 +48,10 @@ const slugify = (text) =>
   text.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '').replace(/ /g, '-');
 
 const errors = [];
+const warnings = [];
+
+/** decodeURI/decodeURIComponent que no lanzan con escapes mal formados. */
+const safeDecode = (fn, v) => { try { return fn(v); } catch { return v; } };
 
 /** Lee las notas publicables (blog.publish: true) de una carpeta. */
 function readNotes(dir) {
@@ -56,7 +60,10 @@ function readNotes(dir) {
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
     const raw = fs.readFileSync(path.join(dir, file), 'utf8');
     const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-    if (!m) continue;
+    if (!m) {
+      if (!/^readme/i.test(file)) warnings.push(`${file}: frontmatter ausente o mal formado, la nota se ignora`);
+      continue;
+    }
     let fm;
     try {
       fm = parseYaml(m[1]) ?? {};
@@ -64,6 +71,7 @@ function readNotes(dir) {
       errors.push(`${file}: frontmatter YAML inválido (${e.message})`);
       continue;
     }
+    if (fm.blog && typeof fm.blog.publish === 'string') warnings.push(`${file}: blog.publish es texto ("${fm.blog.publish}"), no un booleano: la nota no se publica`);
     if (!fm.blog || fm.blog.publish !== true) continue;
     const slug = String(fm.blog.slug ?? file.replace(/\.md$/, ''));
     if (!/^[a-z0-9-]+$/.test(slug)) errors.push(`${file}: slug inválido "${slug}"`);
@@ -94,6 +102,7 @@ for (const n of posts) {
   if (!projectSlugs.includes(String(n.blog.project))) {
     errors.push(`${n.file}: blog.project "${n.blog.project}" no es un proyecto publicado (${projectSlugs.join(', ')})`);
   }
+  if (n.blog.lang !== undefined && !['es', 'en'].includes(n.blog.lang)) errors.push(`${n.file}: blog.lang debe ser es | en`);
   if (n.blog.tags !== undefined && !Array.isArray(n.blog.tags)) errors.push(`${n.file}: blog.tags debe ser una lista`);
 }
 for (const [label, list] of [['proyecto', projects], ['artículo', posts]]) {
@@ -105,23 +114,38 @@ if (errors.length) {
   process.exit(1);
 }
 
-/** Copia un asset del vault a public/ y devuelve su URL pública (o null si no existe). */
+const pendingWrites = [];   // [ruta, contenido]
+const pendingCopies = [];   // [origen, destino]
+const copyTargets = new Map();
+
+/** Encola la copia de un asset del vault a public/ y devuelve su URL pública (o null si no se puede). */
 function publishAsset(kind, note, ref, warn) {
   if (/^(https?:|\/|data:)/i.test(ref)) return ref;
-  const clean = decodeURI(ref).replace(/^\.\//, '');
-  const abs = path.join(note.dir, clean);
-  if (!fs.existsSync(abs)) {
+  const clean = safeDecode(decodeURI, ref).replace(/^\.\//, '');
+  const abs = path.resolve(note.dir, clean);
+  const rel = path.relative(VAULT, abs);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    errors.push(`${note.file}: el asset "${ref}" sale del vault y no se publica`);
+    return null;
+  }
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
     warn(`asset no encontrado: ${ref}`);
     return null;
   }
-  const dir = path.join(OUT[kind].img, note.slug);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.copyFileSync(abs, path.join(dir, path.basename(abs)));
+  const dest = path.join(OUT[kind].img, note.slug, path.basename(abs));
+  if (copyTargets.has(dest) && copyTargets.get(dest) !== abs) {
+    errors.push(`${note.file}: dos assets distintos se llaman "${path.basename(abs)}" (${ref}); renombra uno`);
+    return null;
+  }
+  copyTargets.set(dest, abs);
+  pendingCopies.push([abs, dest]);
   return `${OUT[kind].url}/${note.slug}/${encodeURI(path.basename(abs))}`;
 }
 
 function transformBody(kind, note, dupText, warn) {
   // Protege bloques de código y código en línea: no se transforma nada dentro
+  const fences = (note.body.match(/^(```|~~~)/gm) ?? []).length;
+  if (fences % 2) warn('hay un bloque de código sin cerrar: el resto de la nota podría transformarse mal');
   const saved = [];
   const protect = (m) => `\u0000${saved.push(m) - 1}\u0000`;
   let out = note.body
@@ -131,11 +155,16 @@ function transformBody(kind, note, dupText, warn) {
   out = out.replace(/%%[\s\S]*?%%/g, '');                  // comentarios de Obsidian
   // Si el primer párrafo repite el resumen (ya está en la cabecera), se quita
   out = out.replace(/^\s*([^\n]+)\r?\n/, (m, first) => (first.trim() === String(dupText).trim() ? '' : m));
-  out = out.replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, r) => `![](${r.trim().replace(/ /g, '%20')})`);
+  out = out.replace(/!\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, r, alias) => {
+    const file = r.trim();
+    // |300 o |300x200 son tamaños de Obsidian, no texto alternativo
+    const alt = alias && !/^\d+(x\d+)?$/.test(alias.trim()) ? alias.trim() : path.basename(file).replace(/\.[^.]+$/, '');
+    return `![${alt.replace(/[\[\]]/g, '')}](${file.replace(/ /g, '%20')})`;
+  });
   out = out.replace(/\[\[#([^\]|]+)\|([^\]]+)\]\]/g, (_, h, t) => `[${t}](#${slugify(h)})`);
   out = out.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2');  // enlaces a otras notas -> solo texto
   out = out.replace(/\[\[([^\]]+)\]\]/g, (_, t) => t.replace(/^#/, ''));
-  out = out.replace(/\]\(#([^)]+)\)/g, (_, h) => `](#${slugify(decodeURIComponent(h))})`);
+  out = out.replace(/\]\(#([^)]+)\)/g, (_, h) => `](#${slugify(safeDecode(decodeURIComponent, h))})`);
   out = out.replace(/(!\[[^\]]*\]\()([^)\s]+)(\))/g, (all, a, ref, c) => {
     const url = publishAsset(kind, note, ref, warn);
     return url ? a + url + c : all;
@@ -144,25 +173,21 @@ function transformBody(kind, note, dupText, warn) {
   return out.trim() + '\n';
 }
 
-// Limpieza de lo generado en la sincronización anterior
-let previous = { projects: [], posts: [] };
-try {
-  const prev = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
-  previous = { projects: prev.projects ?? prev.slugs ?? [], posts: prev.posts ?? [] };
-} catch {}
-const current = { projects: projectSlugs, posts: posts.map((n) => n.slug) };
-for (const kind of ['projects', 'posts']) {
-  fs.mkdirSync(OUT[kind].md, { recursive: true });
-  fs.mkdirSync(OUT[kind].img, { recursive: true });
-  for (const slug of new Set([...previous[kind], ...current[kind]])) {
-    fs.rmSync(path.join(OUT[kind].md, `${slug}.md`), { force: true });
-    fs.rmSync(path.join(OUT[kind].img, slug), { recursive: true, force: true });
-  }
-}
-
-const warnings = [];
 const header = (kind, note) =>
   `# GENERADO por scripts/sync-vault.mjs desde ${kind === 'projects' ? 'notes/projects/apps' : 'notes/projects/blog'}/${note.file}. No editar: se sobrescribe.`;
+
+// Con el manifest previo se sabe qué ficheros son generados; los demás no se pisan
+let prevManifest = { projects: [], posts: [] };
+try { prevManifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')); } catch {}
+const queueWrite = (kind, slug, content) => {
+  const target = path.join(OUT[kind].md, `${slug}.md`);
+  const known = (prevManifest[kind] ?? []).includes(slug);
+  if (!known && fs.existsSync(target) && !fs.readFileSync(target, 'utf8').includes('GENERADO por scripts/sync-vault.mjs')) {
+    errors.push(`${path.relative(ROOT, target)} está escrito a mano y el vault publica el mismo slug "${slug}"; no se sobrescribe`);
+    return;
+  }
+  pendingWrites.push([target, content]);
+};
 
 for (const note of projects) {
   const warn = (msg) => warnings.push(`${note.file}: ${msg}`);
@@ -178,8 +203,9 @@ for (const note of projects) {
     const url = publishAsset('projects', note, blog[key], warn);
     if (url) lines.push(`${key}: ${q(url)}`);
   }
-  lines.push(`order: ${Number.isInteger(blog.order) ? blog.order : 0}`, '---', '');
-  fs.writeFileSync(path.join(OUT.projects.md, `${slug}.md`), lines.join('\n') + '\n' + transformBody('projects', note, blog.summary, warn));
+  const order = Number(blog.order);
+  lines.push(`order: ${Number.isFinite(order) ? order : 0}`, '---', '');
+  queueWrite('projects', slug, lines.join('\n') + '\n' + transformBody('projects', note, blog.summary, warn));
 }
 
 for (const note of posts) {
@@ -192,6 +218,7 @@ for (const note of posts) {
   ];
   if (blog.updatedDate) lines.push(`updatedDate: ${String(blog.updatedDate)}`);
   lines.push(`project: ${q(blog.project)}`);
+  if (blog.lang) lines.push(`lang: ${q(blog.lang)}`);
   lines.push(`tags: [${(blog.tags ?? []).map(q).join(', ')}]`);
   lines.push(`draft: ${blog.draft === true ? 'true' : 'false'}`);
   if (blog.cover) {
@@ -199,7 +226,36 @@ for (const note of posts) {
     if (url) lines.push(`cover: ${q(url)}`);
   }
   lines.push('---', '');
-  fs.writeFileSync(path.join(OUT.posts.md, `${slug}.md`), lines.join('\n') + '\n' + transformBody('posts', note, blog.description, warn));
+  queueWrite('posts', slug, lines.join('\n') + '\n' + transformBody('posts', note, blog.description, warn));
+}
+
+if (errors.length) {
+  console.error('Errores al generar (no se ha modificado nada):\n- ' + errors.join('\n- '));
+  process.exit(1);
+}
+
+// Limpieza de lo generado en la sincronización anterior
+let previous = { projects: [], posts: [] };
+try {
+  const prev = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
+  previous = { projects: prev.projects ?? prev.slugs ?? [], posts: prev.posts ?? [] };
+} catch (e) {
+  if (e.code !== 'ENOENT') warnings.push(`no se pudo leer el manifest (${e.message}): no se limpiarán ficheros antiguos`);
+}
+const current = { projects: projectSlugs, posts: posts.map((n) => n.slug) };
+for (const kind of ['projects', 'posts']) {
+  fs.mkdirSync(OUT[kind].md, { recursive: true });
+  fs.mkdirSync(OUT[kind].img, { recursive: true });
+  for (const slug of new Set([...previous[kind], ...current[kind]])) {
+    fs.rmSync(path.join(OUT[kind].md, `${slug}.md`), { force: true });
+    fs.rmSync(path.join(OUT[kind].img, slug), { recursive: true, force: true });
+  }
+}
+
+for (const [target, content] of pendingWrites) fs.writeFileSync(target, content);
+for (const [from, to] of pendingCopies) {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
 }
 
 fs.writeFileSync(MANIFEST, JSON.stringify({ projects: current.projects.sort(), posts: current.posts.sort() }, null, 2) + '\n');

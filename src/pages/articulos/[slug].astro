@@ -33,6 +33,7 @@ const projectTitle = project?.data.title ?? post.data.project.id;
   image={cover}
   type="article"
   publishedTime={pubDate.toISOString()}
+  lang={post.data.lang}
 >
   <nav aria-label="Ruta de navegación" class="mb-4 font-mono text-sm text-slate-600 dark:text-zinc-400">
     <a href="/articulos" class="inline-flex min-h-11 items-center hover:text-sky-700 hover:underline dark:hover:text-sky-300">← cd ../articulos</a>

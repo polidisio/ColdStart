@@ -31,6 +31,7 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     cover: z.string().optional(),
+    lang: z.enum(['es', 'en']).default('es'),
   }),
 });
 
