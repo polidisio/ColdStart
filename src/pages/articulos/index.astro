@@ -98,7 +98,7 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, 
           <div
             class="post-item"
             data-project={projectSlug}
-            data-tags={post.data.tags.join(',')}
+            data-tags={JSON.stringify(post.data.tags)}
           >
             <PostCard post={post} project={project} />
           </div>
@@ -128,6 +128,10 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, 
     const resetBtn = document.getElementById('filter-reset');
     const emptyEl = document.getElementById('empty-filter-state');
 
+    // Parámetros desconocidos en la URL (?etiqueta=typo): se ignoran en vez de mostrar una lista vacía
+    if (!projectBtns.some((b) => b.getAttribute('data-filter-project') === activeProject)) activeProject = 'all';
+    if (!tagBtns.some((b) => b.getAttribute('data-filter-tag') === activeTag)) activeTag = 'all';
+
     const activeClasses = ['bg-zinc-950', 'text-zinc-50', 'border-zinc-950', 'dark:bg-zinc-100', 'dark:text-zinc-950', 'dark:border-zinc-100'];
     const inactiveClasses = ['bg-transparent', 'text-zinc-600', 'hover:bg-zinc-100', 'dark:text-zinc-300', 'dark:hover:bg-zinc-800'];
 
@@ -142,7 +146,7 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort((a, 
 
       items.forEach((item) => {
         const itemProject = item.getAttribute('data-project') || '';
-        const itemTags = (item.getAttribute('data-tags') || '').split(',').filter(Boolean);
+        const itemTags = JSON.parse(item.getAttribute('data-tags') || '[]');
 
         const matchesProject = activeProject === 'all' || itemProject === activeProject;
         const matchesTag = activeTag === 'all' || itemTags.includes(activeTag);

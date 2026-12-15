@@ -5,6 +5,7 @@ pubDate: 2026-12-11
 project: "umbral"
 tags: ["umbral", "godot", "gamedev", "rpg-tactico", "roguelite", "indiedev"]
 draft: false
+lang: "en"
 cover: "/images/posts/presentacion-umbral/menu.svg"
 ---
 

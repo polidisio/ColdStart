@@ -34,6 +34,7 @@ export function formatDate(date: Date): string {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC', // pubDate es medianoche UTC: sin esto la fecha se desplaza según la zona del build
   }).format(date);
 }
 
