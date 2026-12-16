@@ -2,11 +2,13 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
+import LikeButton from '../../components/LikeButton.astro';
 import {
   formatDate,
   getPublishedPosts,
   getReadingTime,
   groupPostsByTranslation,
+  translationKey,
 } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -119,6 +121,8 @@ const projectTitle = project?.data.title ?? post.data.project.id;
       <div class="prose-article mt-8">
         <Content />
       </div>
+
+      <LikeButton slug={translationKey(post)} lang={post.data.lang} />
 
       <nav
         aria-label="Navegación entre artículos"

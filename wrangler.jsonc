@@ -2,10 +2,25 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "webblog",
   "compatibility_date": "2026-12-02",
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
+  // Likes (ver docs/likes.md): crear la D1 con
+  //   npx wrangler d1 create coldstart-likes
+  // y descomentar este bloque con el database_id devuelto.
+  // Sin binding, /api/likes responde 503 y el botón se oculta.
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "coldstart-likes",
+  //     "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+  //     "migrations_dir": "migrations"
+  //   }
+  // ],
   "routes": [
     {
       "pattern": "coldstart.saraiba.eu",
