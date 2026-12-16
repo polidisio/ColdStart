@@ -1,0 +1,115 @@
+---
+interface Props {
+  /** Clave del artículo; en pares ES/EN es la común, para compartir contador. */
+  slug: string;
+  lang: 'es' | 'en';
+}
+
+const { slug, lang } = Astro.props;
+const label = lang === 'en' ? 'Like this article' : 'Me gusta este artículo';
+const text = lang === 'en' ? 'Like' : 'Me gusta';
+---
+
+<div class="mt-12 border-t border-slate-200 pt-8 dark:border-zinc-800">
+  <button
+    type="button"
+    data-like-button
+    data-slug={slug}
+    aria-pressed="false"
+    aria-label={label}
+    disabled
+    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 font-mono text-sm font-medium text-slate-700 transition-colors enabled:hover:border-rose-400 enabled:hover:text-rose-600 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:enabled:hover:border-rose-400/60 dark:enabled:hover:text-rose-300"
+  >
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      class="h-5 w-5 fill-none stroke-current stroke-2"
+      data-like-heart
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
+      ></path>
+    </svg>
+    <span>{text}</span>
+    <span data-like-count aria-live="polite"></span>
+  </button>
+</div>
+
+<script>
+  // Huella de navegador sin cuentas ni cookies: SHA-256 de señales estables.
+  // El servidor guarda solo un hash salado de esta huella (ver worker/index.ts).
+  async function fingerprint(): Promise<string> {
+    const signals = [
+      navigator.userAgent,
+      navigator.language,
+      navigator.platform ?? '',
+      String(navigator.hardwareConcurrency ?? ''),
+      `${screen.width}x${screen.height}x${screen.colorDepth}`,
+      Intl.DateTimeFormat().resolvedOptions().timeZone ?? '',
+    ].join('|');
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(signals),
+    );
+    return [...new Uint8Array(digest)]
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  interface LikeState {
+    count: number;
+    liked: boolean;
+  }
+
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-like-button]')
+    .forEach(async (button) => {
+      const slug = button.dataset.slug;
+      const countEl = button.querySelector('[data-like-count]');
+      const heart = button.querySelector('[data-like-heart]');
+      if (!slug || !countEl || !heart) return;
+
+      const render = ({ count, liked }: LikeState) => {
+        countEl.textContent = count > 0 ? String(count) : '';
+        button.setAttribute('aria-pressed', String(liked));
+        heart.classList.toggle('fill-rose-500', liked);
+        heart.classList.toggle('stroke-rose-500', liked);
+        heart.classList.toggle('fill-none', !liked);
+      };
+
+      let fp: string;
+      try {
+        fp = await fingerprint();
+        const response = await fetch(
+          `/api/likes?slug=${encodeURIComponent(slug)}`,
+          { headers: { 'x-fingerprint': fp } },
+        );
+        if (!response.ok) throw new Error(String(response.status));
+        render((await response.json()) as LikeState);
+        button.disabled = false;
+      } catch {
+        // API aún no configurada (sin D1) o sin red: se oculta el botón.
+        button.closest('div')?.remove();
+        return;
+      }
+
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+          const response = await fetch('/api/likes', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ slug, fingerprint: fp }),
+          });
+          if (!response.ok) throw new Error(String(response.status));
+          render((await response.json()) as LikeState);
+        } catch {
+          // Se deja el estado anterior; el lector puede reintentar.
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+</script>
