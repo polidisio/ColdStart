@@ -26,6 +26,56 @@ export async function getPublishedPosts(): Promise<PostEntry[]> {
   );
 }
 
+export type PostLang = PostEntry['data']['lang'];
+
+export interface PostGroup {
+  /** Clave común del par ES/EN (id del original). */
+  key: string;
+  es?: PostEntry;
+  en?: PostEntry;
+  /** Versión por defecto en listados: ES si existe. */
+  primary: PostEntry;
+  variants: PostEntry[];
+}
+
+/** Clave de emparejado: `translationOf` si existe; si no, sufijo `-en`. */
+export function translationKey(post: PostEntry): string {
+  if (post.data.translationOf) return post.data.translationOf;
+  if (post.data.lang === 'en' && post.id.endsWith('-en')) return post.id.slice(0, -3);
+  return post.id;
+}
+
+/**
+ * Agrupa pares ES/EN en una sola entrada de listado, conservando el orden
+ * (fecha descendente) de la primera variante que aparece.
+ */
+export function groupPostsByTranslation(posts: PostEntry[]): PostGroup[] {
+  const groups = new Map<string, PostGroup>();
+  for (const post of posts) {
+    const key = translationKey(post);
+    let group = groups.get(key);
+    if (!group) {
+      group = { key, primary: post, variants: [] };
+      groups.set(key, group);
+    }
+    group.variants.push(post);
+    if (post.data.lang === 'es') group.es = post;
+    else group.en = post;
+    group.primary = group.es ?? group.en ?? post;
+  }
+  return [...groups.values()];
+}
+
+/** Cuenta artículos sin duplicar traducciones, por proyecto. */
+export function countPostGroupsByProject(posts: PostEntry[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const group of groupPostsByTranslation(posts)) {
+    const pid = group.primary.data.project.id;
+    counts.set(pid, (counts.get(pid) ?? 0) + 1);
+  }
+  return counts;
+}
+
 /**
  * Formats a Date into a readable Spanish date string.
  */

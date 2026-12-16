@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import { getPublishedPosts } from '../../lib/content';
+import { getPublishedPosts, groupPostsByTranslation } from '../../lib/content';
 
 const posts = await getPublishedPosts();
 
 const tagCounts = new Map<string, number>();
-for (const post of posts) {
-  for (const tag of post.data.tags) {
+for (const group of groupPostsByTranslation(posts)) {
+  // Una etiqueta cuenta una vez por artículo, no por traducción
+  for (const tag of new Set(group.variants.flatMap((post) => post.data.tags))) {
     tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
   }
 }

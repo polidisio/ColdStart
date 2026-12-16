@@ -8,6 +8,7 @@ import {
   formatDate,
   getAllProjects,
   getPublishedPosts,
+  groupPostsByTranslation,
 } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -26,9 +27,11 @@ const hasBody = Boolean(project.body && project.body.trim().length > 0);
 
 const allPosts = await getPublishedPosts();
 // Orden cronológico ascendente para seguir la evolución del proyecto
-const projectPosts = allPosts
-  .filter((post) => post.data.project.id === project.id)
-  .sort((a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime());
+const projectGroups = groupPostsByTranslation(
+  allPosts.filter((post) => post.data.project.id === project.id),
+).sort(
+  (a, b) => a.primary.data.pubDate.getTime() - b.primary.data.pubDate.getTime(),
+);
 
 const primaryBtn =
   'inline-flex items-center min-h-11 gap-1.5 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white shadow-lg shadow-sky-700/25 transition-colors hover:bg-sky-800 dark:bg-sky-400 dark:text-zinc-950 dark:shadow-sky-400/20 dark:hover:bg-sky-300';
@@ -144,28 +147,38 @@ const secondaryBtn =
   <section class="mt-12">
     <div class="flex items-baseline justify-between">
       <h2 class="text-2xl font-bold tracking-tight text-slate-950 dark:text-zinc-50">
-        Evolución y artículos ({projectPosts.length})
+        Evolución y artículos ({projectGroups.length})
       </h2>
       <span class="font-mono text-xs text-slate-600 dark:text-zinc-400">Orden cronológico</span>
     </div>
 
     {
-      projectPosts.length === 0 ? (
+      projectGroups.length === 0 ? (
         <p class="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-600 dark:border-zinc-800 dark:text-zinc-400">
           Aún no hay artículos publicados para este proyecto.
         </p>
       ) : (
-        <ol class="mt-5 space-y-4">
-          {projectPosts.map((post, index) => (
-            <li class="relative">
-              <div class="mb-1.5 flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-zinc-400">
-                <span>#{String(index + 1).padStart(2, '0')}</span>
-                <span>·</span>
-                <span>{formatDate(post.data.pubDate)}</span>
-              </div>
-              <PostCard post={post} project={project} />
-            </li>
-          ))}
+        <ol class="project-posts mt-5 space-y-4">
+          {projectGroups.flatMap((group) =>
+            group.variants.map((post) => (
+              <li
+                class="relative"
+                data-post-lang={post.data.lang}
+                data-has-alternate={group.variants.length > 1 ? 'true' : undefined}
+              >
+                <div class="mb-1.5 flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-zinc-400">
+                  <span class="project-post-number"></span>
+                  <span>·</span>
+                  <span>{formatDate(post.data.pubDate)}</span>
+                </div>
+                <PostCard
+                  post={post}
+                  project={project}
+                  hasAlternate={group.variants.length > 1}
+                />
+              </li>
+            )),
+          )}
         </ol>
       )
     }

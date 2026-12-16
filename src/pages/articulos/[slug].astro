@@ -2,22 +2,38 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
-import { formatDate, getPublishedPosts, getReadingTime } from '../../lib/content';
+import {
+  formatDate,
+  getPublishedPosts,
+  getReadingTime,
+  groupPostsByTranslation,
+} from '../../lib/content';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post, index) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      // Posts están ordenados del más reciente al más antiguo
-      newerPost: index > 0 ? posts[index - 1] : undefined,
-      olderPost: index < posts.length - 1 ? posts[index + 1] : undefined,
-    },
-  }));
+  const groups = groupPostsByTranslation(posts);
+  return posts.map((post) => {
+    // Anterior/siguiente dentro del mismo idioma, sin saltar a la traducción
+    const sameLang = posts.filter((p) => p.data.lang === post.data.lang);
+    const index = sameLang.findIndex((p) => p.id === post.id);
+    const group = groups.find((g) => g.variants.some((p) => p.id === post.id));
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        // Posts están ordenados del más reciente al más antiguo
+        newerPost: index > 0 ? sameLang[index - 1] : undefined,
+        olderPost: index < sameLang.length - 1 ? sameLang[index + 1] : undefined,
+        alternates: (group?.variants ?? [post]).map((p) => ({
+          lang: p.data.lang,
+          href: `/articulos/${p.id}`,
+        })),
+      },
+    };
+  });
 }
 
-const { post, newerPost, olderPost } = Astro.props;
+const { post, newerPost, olderPost, alternates } = Astro.props;
 const { Content, headings } = await render(post);
 const project = await getEntry(post.data.project);
 
@@ -34,6 +50,7 @@ const projectTitle = project?.data.title ?? post.data.project.id;
   type="article"
   publishedTime={pubDate.toISOString()}
   lang={post.data.lang}
+  alternates={alternates}
 >
   <nav aria-label="Ruta de navegación" class="mb-4 font-mono text-sm text-slate-600 dark:text-zinc-400">
     <a href="/articulos" class="inline-flex min-h-11 items-center hover:text-sky-700 hover:underline dark:hover:text-sky-300">← cd ../articulos</a>

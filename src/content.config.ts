@@ -32,6 +32,8 @@ const posts = defineCollection({
     draft: z.boolean().default(false),
     cover: z.string().optional(),
     lang: z.enum(['es', 'en']).default('es'),
+    // Id del artículo original cuando esta es su traducción (empareja ES/EN en listados)
+    translationOf: z.string().optional(),
   }),
 });
 

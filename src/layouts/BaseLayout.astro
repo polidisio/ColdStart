@@ -11,6 +11,8 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: string;
   lang?: string;
+  /** Versiones en otros idiomas de esta página, para hreflang recíproco */
+  alternates?: { lang: string; href: string }[];
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   type = 'website',
   publishedTime,
   lang = SITE.lang,
+  alternates = [],
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.subtitle}`;
@@ -36,6 +39,23 @@ const ogImageUrl = image ? new URL(image, SITE.url).toString() : undefined;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link rel="canonical" href={canonicalUrl} />
+    {
+      alternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.lang} href={new URL(alt.href, SITE.url).toString()} />
+      ))
+    }
+    {
+      alternates.length > 0 && (
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(
+            (alternates.find((alt) => alt.lang === 'es') ?? alternates[0]).href,
+            SITE.url,
+          ).toString()}
+        />
+      )
+    }
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -62,6 +82,15 @@ const ogImageUrl = image ? new URL(image, SITE.url).toString() : undefined;
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     />
+
+    <!-- Idioma activo para listados: preferencia guardada o idioma del navegador -->
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('lang');
+        const detected = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
+        document.documentElement.dataset.lang = stored === 'es' || stored === 'en' ? stored : detected;
+      })();
+    </script>
 
     <!-- Prevent theme flash -->
     <script is:inline>
