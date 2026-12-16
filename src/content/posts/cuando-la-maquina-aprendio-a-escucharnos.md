@@ -32,3 +32,5 @@ Eso es un problema. Aunque la producción aumente, la calidad se pierde, sobre t
 No quiero, con este texto, ser poco optimista ni alertar de lo que nos viene. También soy consciente de que el ser humano históricamente es moldeable y, coyunturalmente, cambia: cambia y se adapta para adoptar lo que viene y lo que está por venir.
 
 Pero creo que todos los que venimos de esa época en la que vimos todo crecer a una velocidad que nos parecía de vértigo tenemos el deber de aprender a adoptar esta tecnología de una forma responsable: contrastar, ser críticos, apoyarnos, ser productivos. Con ello ayudaremos a la tecnología a crecer responsablemente y, espero —esto solo lo espero—, ayudaremos al resto de Personas a ver lo que está viniendo desde otra dimensión.
+
+*Also available in English: [When the Machine Learned to Listen to Us](/articulos/cuando-la-maquina-aprendio-a-escucharnos-en/)*
