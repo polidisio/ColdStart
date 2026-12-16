@@ -4,16 +4,18 @@ import { formatDate, getReadingTime, type PostEntry, type ProjectEntry } from '.
 interface Props {
   post: PostEntry;
   project?: ProjectEntry;
+  /** true si existe la otra versión ES/EN: el CSS muestra solo la del idioma activo */
+  hasAlternate?: boolean;
 }
 
-const { post, project } = Astro.props;
+const { post, project, hasAlternate = false } = Astro.props;
 const { title, description, pubDate, tags } = post.data;
 const readingTime = getReadingTime(post.body);
 const projectSlug = project?.data.slug ?? post.data.project.id;
 const projectTitle = project?.data.title ?? post.data.project.id;
 ---
 
-<article class="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 pl-7 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_4px_12px_-4px_rgba(15,23,42,0.03)] transition-all hover:border-sky-300/80 hover:shadow-[0_8px_24px_-6px_rgba(14,165,233,0.12)] dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none dark:hover:border-sky-400/40">
+<article data-post-lang={post.data.lang} data-has-alternate={hasAlternate ? 'true' : undefined} class="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 pl-7 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_4px_12px_-4px_rgba(15,23,42,0.03)] transition-all hover:border-sky-300/80 hover:shadow-[0_8px_24px_-6px_rgba(14,165,233,0.12)] dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none dark:hover:border-sky-400/40">
   <span class="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-sky-600 to-indigo-600 opacity-40 transition-opacity group-hover:opacity-100 dark:from-sky-400 dark:to-indigo-400" aria-hidden="true"></span>
 
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-slate-600 dark:text-zinc-400">

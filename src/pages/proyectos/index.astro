@@ -2,16 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import { getAllProjects, getPublishedPosts } from '../../lib/content';
+import { countPostGroupsByProject, getAllProjects, getPublishedPosts } from '../../lib/content';
 
 const projects = await getAllProjects();
 const posts = await getPublishedPosts();
 
-const postCountByProject = new Map<string, number>();
-for (const post of posts) {
-  const pid = post.data.project.id;
-  postCountByProject.set(pid, (postCountByProject.get(pid) ?? 0) + 1);
-}
+const postCountByProject = countPostGroupsByProject(posts);
 ---
 
 <BaseLayout

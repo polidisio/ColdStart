@@ -3,21 +3,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostCard from '../components/PostCard.astro';
 import { SITE } from '../config/site';
-import { getAllProjects, getPublishedPosts } from '../lib/content';
+import {
+  countPostGroupsByProject,
+  getAllProjects,
+  getPublishedPosts,
+  groupPostsByTranslation,
+} from '../lib/content';
 
 const projects = await getAllProjects();
 const posts = await getPublishedPosts();
 
 const projectMap = new Map(projects.map((p) => [p.id, p]));
-const postCountByProject = new Map<string, number>();
-for (const post of posts) {
-  const pid = post.data.project.id;
-  postCountByProject.set(pid, (postCountByProject.get(pid) ?? 0) + 1);
-}
+const postGroups = groupPostsByTranslation(posts);
+const postCountByProject = countPostGroupsByProject(posts);
 
-const tagCount = new Set(posts.flatMap((p) => p.data.tags)).size;
+const tagCount = new Set(postGroups.flatMap((g) => g.primary.data.tags)).size;
 const featuredProjects = projects.slice(0, 4);
-const latestPosts = posts.slice(0, 6);
+const latestGroups = postGroups.slice(0, 6);
 ---
 
 <BaseLayout>
@@ -53,7 +55,7 @@ const latestPosts = posts.slice(0, 6);
       {
         [
           { label: 'proyectos', value: projects.length },
-          { label: 'artículos', value: posts.length },
+          { label: 'artículos', value: postGroups.length },
           { label: 'etiquetas', value: tagCount },
         ].map((s) => (
           <div class="px-4 py-4 sm:px-6">
@@ -107,9 +109,15 @@ const latestPosts = posts.slice(0, 6);
 
     <div class="mt-5 grid gap-4">
       {
-        latestPosts.map((post) => (
-          <PostCard post={post} project={projectMap.get(post.data.project.id)} />
-        ))
+        latestGroups.flatMap((group) =>
+          group.variants.map((post) => (
+            <PostCard
+              post={post}
+              project={projectMap.get(post.data.project.id)}
+              hasAlternate={group.variants.length > 1}
+            />
+          )),
+        )
       }
     </div>
   </section>

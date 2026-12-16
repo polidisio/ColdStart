@@ -6,6 +6,7 @@ project: "umbral"
 tags: ["umbral", "godot", "gamedev", "rpg-tactico", "roguelite", "indiedev"]
 draft: false
 lang: "en"
+translationOf: "presentacion-umbral"
 cover: "/images/posts/presentacion-umbral/menu.svg"
 ---
 

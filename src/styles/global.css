@@ -146,3 +146,25 @@ html.dark .astro-code span {
 .prose-article p:has(> img[alt^='Diagrama']) img {
   @apply my-6 h-auto w-full max-w-full bg-white;
 }
+
+/* Idioma activo (html[data-lang], fijado en BaseLayout): en listados se ve
+   una sola tarjeta por par ES/EN. Sin traducción, la única versión se ve siempre. */
+[data-post-lang='en'][data-has-alternate='true'] {
+  display: none;
+}
+html[data-lang='en'] [data-post-lang='en'][data-has-alternate='true'] {
+  display: block;
+}
+html[data-lang='en'] [data-post-lang='es'][data-has-alternate='true'] {
+  display: none;
+}
+/* Numeración de artículos de proyecto sin huecos al ocultar la otra versión */
+.project-posts {
+  counter-reset: project-post;
+}
+.project-posts > li[data-post-lang] {
+  counter-increment: project-post;
+}
+.project-post-number::before {
+  content: '#' counter(project-post, decimal-leading-zero);
+}

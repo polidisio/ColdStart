@@ -7,6 +7,7 @@ draft: false
 cover: "/images/posts/cuando-la-maquina-aprendio-a-escucharnos/anos-80.svg"
 project: "reflexiones"
 lang: "en"
+translationOf: "cuando-la-maquina-aprendio-a-escucharnos"
 ---
 
 I have spent many years following technology. I consider myself born in a perfect time for it: instead of adopting advances imposed by society, I have lived through its evolution from almost the very beginning.
