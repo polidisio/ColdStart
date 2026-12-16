@@ -9,18 +9,15 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  // Likes (ver docs/likes.md): crear la D1 con
-  //   npx wrangler d1 create coldstart-likes
-  // y descomentar este bloque con el database_id devuelto.
-  // Sin binding, /api/likes responde 503 y el botón se oculta.
-  // "d1_databases": [
-  //   {
-  //     "binding": "DB",
-  //     "database_name": "coldstart-likes",
-  //     "database_id": "REPLACE_WITH_D1_DATABASE_ID",
-  //     "migrations_dir": "migrations"
-  //   }
-  // ],
+  // Likes (ver docs/likes.md): D1 coldstart-likes creada el 2026-12-16.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "coldstart-likes",
+      "database_id": "e4572749-3d55-4437-bc39-ce9db6f64458",
+      "migrations_dir": "migrations"
+    }
+  ],
   "routes": [
     {
       "pattern": "coldstart.saraiba.eu",
