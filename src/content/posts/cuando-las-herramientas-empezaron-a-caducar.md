@@ -24,3 +24,5 @@ Este ritmo, en vez de decelerar, acelera todavía más. En los años de existenc
 No sé cómo va a afectar esta situación tan moldeable a los cerebros humanos, desde siempre tan basados en los cambios no perecederos. Es una situación ante la que, o bien cambian las reglas del juego, o bien el ser humano va a tener que empezar a planteárselo.
 
 Quizá la pregunta ya no sea qué herramienta inventar para superar un límite, sino cuánto tiempo estamos dispuestos a quedarnos con ella antes de que otra venga a pisarla.
+
+*Also available in English: [When Tools Started to Expire](/articulos/cuando-las-herramientas-empezaron-a-caducar-en/)*
