@@ -10,6 +10,7 @@
     "mybartrack",
     "mymousebattery",
     "noduscli",
+    "ps-vita",
     "qiresizer",
     "streamaura",
     "synctrackers",
@@ -17,6 +18,8 @@
     "trackhobbies"
   ],
   "posts": [
-    "home-assistant-y-homelab"
+    "home-assistant-y-homelab",
+    "resucitar-ps-vita",
+    "resucitar-ps-vita-en"
   ]
 }
