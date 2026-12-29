@@ -103,6 +103,7 @@ for (const n of posts) {
     errors.push(`${n.file}: blog.project "${n.blog.project}" no es un proyecto publicado (${projectSlugs.join(', ')})`);
   }
   if (n.blog.lang !== undefined && !['es', 'en'].includes(n.blog.lang)) errors.push(`${n.file}: blog.lang debe ser es | en`);
+  if (n.blog.translationOf !== undefined && !/^[a-z0-9-]+$/.test(String(n.blog.translationOf))) errors.push(`${n.file}: blog.translationOf debe ser el slug del artículo original`);
   if (n.blog.tags !== undefined && !Array.isArray(n.blog.tags)) errors.push(`${n.file}: blog.tags debe ser una lista`);
 }
 for (const [label, list] of [['proyecto', projects], ['artículo', posts]]) {
@@ -219,6 +220,7 @@ for (const note of posts) {
   if (blog.updatedDate) lines.push(`updatedDate: ${String(blog.updatedDate)}`);
   lines.push(`project: ${q(blog.project)}`);
   if (blog.lang) lines.push(`lang: ${q(blog.lang)}`);
+  if (blog.translationOf) lines.push(`translationOf: ${q(blog.translationOf)}`);
   lines.push(`tags: [${(blog.tags ?? []).map(q).join(', ')}]`);
   lines.push(`draft: ${blog.draft === true ? 'true' : 'false'}`);
   if (blog.cover) {

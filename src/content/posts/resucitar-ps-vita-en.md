@@ -5,6 +5,7 @@ description: "My PS Vita had been sitting unused for years and would not even tu
 pubDate: 2026-12-29
 project: "ps-vita"
 lang: "en"
+translationOf: "resucitar-ps-vita"
 tags: ["ps-vita", "homebrew", "henlo", "enso", "adrenaline", "retro"]
 draft: false
 cover: "/images/posts/resucitar-ps-vita/portada.jpg"
