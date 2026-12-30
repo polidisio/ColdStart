@@ -13,6 +13,10 @@ Le tengo mucho cariño a mi PS Vita y la usé mucho en su época. Es una PCH-110
 
 No es una guía limpia. Es lo que pasó ese día, en orden, con los fallos incluidos, porque los fallos son lo que más me costó encontrar explicado.
 
+También lo cuento en vídeo, en menos de tres minutos:
+
+<iframe src="https://www.youtube-nocookie.com/embed/r_5XXwmSn2s" title="Vídeo: Resucitar una PS Vita en 2026" loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 ## Antes de empezar
 
 Tres avisos, y sigo:
