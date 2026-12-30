@@ -14,6 +14,10 @@ I am very fond of my PS Vita, and I used it a lot in its day. It is a PCH-1104, 
 
 This is not a clean guide. It is what happened that day, in order, failures included, because the failures were the hardest part to find explained. My console is set to Spanish, so that is what you will see in the photos.
 
+There is also a video, under three minutes long, in Spanish:
+
+<iframe src="https://www.youtube-nocookie.com/embed/r_5XXwmSn2s" title="Video (in Spanish): bringing a PS Vita back in 2026" loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 ## Before you start
 
 Three warnings, and then we go:
