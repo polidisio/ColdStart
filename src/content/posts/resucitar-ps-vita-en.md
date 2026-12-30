@@ -10,7 +10,7 @@ draft: false
 cover: "/images/posts/resucitar-ps-vita/portada.jpg"
 ---
 
-I am very fond of my PS Vita, and I barely used it. It is a PCH-1104, the first model, the one with the OLED screen, and it had been sitting at home for years. On 29 December I took it out with a simple idea: unlock it and find it a job.
+I am very fond of my PS Vita, and I used it a lot in its day. It is a PCH-1104, the first model, the one with the OLED screen, and it had been sitting at home for years. On 29 December I took it out with a simple idea: unlock it and find it a job.
 
 This is not a clean guide. It is what happened that day, in order, failures included, because the failures were the hardest part to find explained. My console is set to Spanish, so that is what you will see in the photos.
 

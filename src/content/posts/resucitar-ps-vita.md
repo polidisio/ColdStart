@@ -9,7 +9,7 @@ draft: false
 cover: "/images/posts/resucitar-ps-vita/portada.jpg"
 ---
 
-Le tengo mucho cariño a mi PS Vita y apenas la usé. Es una PCH-1104, la primera, la de la pantalla OLED, y llevaba años parada en casa. El 29 de diciembre la saqué con una idea sencilla: liberarla y buscarle un trabajo.
+Le tengo mucho cariño a mi PS Vita y la usé mucho en su época. Es una PCH-1104, la primera, la de la pantalla OLED, y llevaba años parada en casa. El 29 de diciembre la saqué con una idea sencilla: liberarla y buscarle un trabajo.
 
 No es una guía limpia. Es lo que pasó ese día, en orden, con los fallos incluidos, porque los fallos son lo que más me costó encontrar explicado.
 
