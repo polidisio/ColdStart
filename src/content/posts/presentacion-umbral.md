@@ -1,16 +1,19 @@
 ---
-title: "Umbral: un RPG táctico de expediciones en Puerto Bruma"
-description: "Presentación de Umbral, el juego que estoy desarrollando en Godot 4.7: un RPG táctico por turnos y roguelite narrativo de expediciones en una ciudad portuaria en cuarentena, con combate posicional 4 contra 4."
+title: "Umbral: Puerto Bruma, un RPG táctico de terror hecho con IA"
+description: "Umbral: Puerto Bruma es un RPG táctico por turnos y roguelite narrativo, hecho en Godot 4.7 con ayuda de IA. Qué es, qué ha hecho la máquina, qué hago yo y en qué punto está."
 pubDate: 2026-12-11
+updatedDate: 2026-12-30
 project: "umbral"
-tags: ["umbral", "godot", "gamedev", "rpg-tactico", "roguelite", "indiedev"]
+tags: ["umbral", "godot", "gamedev", "rpg-tactico", "roguelite", "indiedev", "ia"]
 draft: false
-cover: "/images/posts/presentacion-umbral/menu.svg"
+cover: "/images/posts/presentacion-umbral/menu.jpg"
 ---
 
-Estoy desarrollando un juego. Se llama **Umbral** (título provisional) y es un RPG táctico por turnos con elementos de roguelite narrativo, centrado en expediciones. Lo estoy haciendo en Godot 4.7, con GDScript, y el destino es macOS, Windows y Linux a través de Steam.
+Estoy desarrollando un juego. Se llama **Umbral: Puerto Bruma** y es un RPG táctico de terror por turnos, con elementos de roguelite narrativo y centrado en expediciones. Está hecho en Godot 4.7, con GDScript, y con mucha inteligencia artificial. Más abajo cuento exactamente dónde.
 
-![Menú principal de Umbral: el faro de Puerto Bruma entre la niebla](/images/posts/presentacion-umbral/menu.svg)
+La idea de hacer un juego la tenía desde hacía tiempo. Umbral nació la semana del 8 de diciembre de 2026.
+
+*Publiqué este artículo el 11 de diciembre y lo he actualizado el 30, porque casi todo lo que decía sobre el estado del juego se había quedado viejo.*
 
 ## Puerto Bruma
 
@@ -18,27 +21,57 @@ El escenario es Puerto Bruma, una ciudad portuaria en cuarentena. Es un Lovecraf
 
 Tú diriges el puesto de contención. Reclutas agentes, los equipas, decides quién entra en cada expedición y quién se queda recuperándose, y asumes las consecuencias cuando alguien no vuelve igual que salió.
 
-![El puesto de contención, el hub de Umbral, con sus instalaciones](/images/posts/presentacion-umbral/hub.svg)
+![Captura: el puesto de contención, con sus instalaciones y la plantilla de agentes](/images/posts/presentacion-umbral/hub.jpg)
 
-## El bucle: hub, expedición, combate, extracción
+## El bucle: base, expedición, combate, extracción
 
-El referente principal es *Darkest Dungeon 1*, y se nota en la estructura:
+El referente principal es *Darkest Dungeon*, y se nota en la estructura:
 
-1. **Hub.** En el puesto de contención gestionas el escuadrón: reclutas, mejoras, enfermería y el tablero de evidencias que va dando forma a la trama.
-2. **Expedición.** Eliges un equipo de cuatro agentes y entras en una zona de la ciudad, sala a sala. Cada sala puede ser un combate, un suceso o un hallazgo.
-3. **Combate.** Posicional, 4 contra 4 y por turnos. Dónde está cada agente importa tanto como qué habilidad usa: hay habilidades que solo funcionan desde ciertas posiciones y enemigos que te desplazan para romper tu formación.
+1. **Base.** Gestionas el escuadrón: reclutas, mejoras, enfermería y el tablero de evidencias que va dando forma a la trama.
+2. **Expedición.** Eliges un equipo de cuatro agentes y entras en una zona de la ciudad, sala a sala. Cada sala puede ser un combate, un suceso o un hallazgo, y cada paso gasta Carga.
+3. **Combate.** Posicional, 4 contra 4 y por turnos. Dónde está cada agente importa tanto como qué habilidad usa. Los enemigos anuncian su jugada al empezar la ronda, así que puedes estropeársela.
 4. **Extracción.** Salir a tiempo también es una decisión. Volver con lo encontrado y el equipo entero vale más que apurar una sala más y perder a alguien.
 
-La rotación del escuadrón es parte del diseño: los agentes se lesionan, acumulan carga y necesitan descanso, así que no hay un equipo fijo que lo haga todo. Hay cuatro clases con habilidades diferenciadas, y combinarlas bien es la mitad del juego.
+![Captura: el mapa de una incursión en el puerto, con dos rutas hasta el objetivo](/images/posts/presentacion-umbral/mapa.jpg)
 
-![Combate posicional 4 contra 4 en Umbral](/images/posts/presentacion-umbral/combate.svg)
+La rotación del escuadrón es parte del diseño: los agentes se lesionan y necesitan camas, y las camas son pocas. Hay cuatro clases, con cuatro habilidades cada una, y combinarlas bien es la mitad del juego.
 
-## Estado del desarrollo
+![Captura: combate de posiciones en el Muelle 4](/images/posts/presentacion-umbral/combate.jpg)
 
-Los hitos 1 a 4 están implementados: el bucle completo del MVP ya se puede jugar de principio a fin, del hub a la extracción y vuelta.
+De vez en cuando, además, el escenario se rompe un momento y deja ver lo que hay al otro lado. Cuanta menos Carga te queda, más se ve.
 
-Ahora estoy en el hito 5, arte y sonido. Ya están integrados el arte de evidencias, mapa, salas, sucesos y reclutas, el sistema de sonido, el postproceso (grading, viñeta y glow selectivo) y el juice de combate que hace que los impactos se sientan. Quedan por delante los efectos de la Señal, la lluvia y el puerto, la música y las animaciones.
+![Captura: el pulso de la Señal transforma el escenario durante un combate](/images/posts/presentacion-umbral/senal.jpg)
 
-No hay fecha de lanzamiento ni precio: prefiero no prometer nada hasta que el juego esté donde quiero. Lo que sí habrá es más artículos aquí contando cómo avanza, qué decisiones tomo y qué tropiezos me encuentro por el camino.
+## Primero en gris
+
+La primera versión, del 8 de diciembre, no tenía ni un dibujo: cajas, nombres y números. Fue a propósito. Si el combate no es divertido en gris, no lo va a arreglar un monstruo bonito.
+
+![Captura: el primer prototipo, solo con cajas grises y texto](/images/posts/presentacion-umbral/prototipo.jpg)
+
+## Qué ha hecho la IA y qué hago yo
+
+Prefiero contarlo entero:
+
+- **Código:** lo ha escrito casi todo Claude. A 28 de diciembre, 235 de los 324 cambios del repositorio llevan su firma.
+- **Ilustraciones:** hechas con Nano Banana y Muse, siguiendo siempre la misma guía de estilo. Todo a tinta, de noche y con niebla; el cian es la Señal y el rojo, el peligro.
+- **Música:** generada con Stable Audio.
+- **Sonidos:** síntesis propia, mezclada con librerías que permiten este uso: Toolbox SFX y Hollow Hours, de Arcade UI Forge, y Sonniss GameAudioGDC.
+
+Lo mío es decidir: qué se queda, qué se tira y cuándo algo no está bien. Y muchas veces no lo estaba. Un soldado que se hacía gigante al arrodillarse. Una escena de texto que se cerraba antes de que pudieras leerla. Una habilidad de apoyo que sonaba a campana de boxeo. Un mapa lleno de rectángulos que no me convencía, hasta que cada sala pasó a ser su propio edificio.
+
+Todo eso lo encontré jugando. ¿Se puede hacer un juego con inteligencia artificial? Sí. ¿Se hace solo? Ni de lejos.
+
+## En qué punto está
+
+A 30 de diciembre de 2026:
+
+- Se puede jugar de principio a fin, con cuatro sectores.
+- Está en español y en inglés.
+- Funciona en iPad, iPhone y Mac, y lo estoy probando yo con TestFlight.
+- Quedan cosas por pulir: equilibrar la dificultad, repasar textos y sonidos, y que lo juegue gente de fuera.
+
+El plan ha cambiado desde la primera versión de este artículo: primero saldrá en la App Store, para iPad, iPhone y Mac. Steam, con Windows y Linux, vendrá después.
+
+No hay fecha de lanzamiento ni precio. Prefiero no prometer nada hasta que el juego esté donde quiero.
 
 [Read in English](/articulos/presentacion-umbral-en/)
