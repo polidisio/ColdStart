@@ -169,11 +169,11 @@ html[data-lang='en'] [data-post-lang='es'][data-has-alternate='true'] {
   content: '#' counter(project-post, decimal-leading-zero);
 }
 
-/* Fotos apaisadas a ancho completo (alt que empieza por "Foto" o "Photo") */
-.prose-article p:has(> img:is([alt^='Foto'], [alt^='Photo'])) {
+/* Fotos apaisadas a ancho completo (alt que empieza por "Foto", "Photo", "Captura" o "Screenshot") */
+.prose-article p:has(> img:is([alt^='Foto'], [alt^='Photo'], [alt^='Captura'], [alt^='Screenshot'])) {
   @apply block overflow-visible;
 }
 
-.prose-article p:has(> img:is([alt^='Foto'], [alt^='Photo'])) img {
+.prose-article p:has(> img:is([alt^='Foto'], [alt^='Photo'], [alt^='Captura'], [alt^='Screenshot'])) img {
   @apply my-6 h-auto w-full max-w-full;
 }
