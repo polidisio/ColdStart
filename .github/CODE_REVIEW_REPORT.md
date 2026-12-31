@@ -1,108 +1,101 @@
 # Code Review Report: ColdStart
-Generated: 2026-12-20T00:43:47.355441
+Generated: 2027-01-01T00:05:29.547307
 
-I reviewed the source code (17 files: `scripts/sync-vault.mjs`, `src/**`, `astro.config.mjs`; plus `worker/index.ts` for the API contract that `LikeButton` depends on). Build passes (`astro build` → 32 pages, no errors), so everything below is logic/state, not compile-level breakage.
+I've read the relevant source files. Here is the review.
 
-# 1. CRITICAL issues (must fix)
+---
 
-**None that break the deployed site today.** The generator aborts cleanly on bad input and the Astro build is green. The critical-adjacent item is #2.1 (sync is blocked) — it stops content updates, not the running site.
+# Code Review — ColdStart
 
-# 2. HIGH issues (should fix)
+**Scope:** `scripts/`, `src/`, `astro.config.mjs` (+ `worker/index.ts`, which `src/components/LikeButton.astro` depends on directly). Generated content under `src/content/**` excluded.
 
-### 2.1 `scripts/sync-vault.mjs` — `npm run sync:vault` will abort: manifest is stale vs. content dir
-`scripts/sync-vault.mjs:184-188` + `scripts/.vault-sync-manifest.json`
+## 1. CRITICAL
 
-The "don't overwrite hand-written files" guard is: known = previous manifest, OR file contains the `GENERADO por scripts/sync-vault.mjs` marker. The committed manifest lists **15 projects / 1 post**, but `src/content/` now holds **18 projects / 9 posts**, and 11 of those files lack the generated marker:
+**None found.** The build pipeline, content schemas and worker are coherent and the sync script has genuinely careful validation (vault escape checks, slug/dup checks, "no se ha modificado nada" ordering). No remote-code-execution, injection or credential-handling defects surfaced.
 
-- `src/content/projects/reflexiones.md`, `screenshots.md`, `umbral.md`
-- all 8 `src/content/posts/*.md` except `home-assistant-y-homelab.md`
+---
 
-So for e.g. slug `umbral`: not in manifest → file exists → no marker → `errors.push(...)` → `process.exit(1)` at line 112-115. The whole sync is dead until the manifest is regenerated or those files get the marker.
+## 2. HIGH
 
-**Fix:** make the marker the single source of truth rather than the manifest — e.g. treat "file contains marker" as *sufficient* (drop the manifest check from `queueWrite`), and rewrite the manifest at the end from the actual set of generated files (scan `src/content/*` for the marker). Add a `npm run sync:vault -- --dry-run` that reports conflicts without exiting.
+### H1 — Language filter in `/articulos` is broken in English mode (CSS cascade)
+- **File:** `src/styles/global.css:150-160` + `src/pages/articulos/index.astro:169`
+- The language rules (`[data-post-lang=…]{display:none|block}`) are written **outside any `@layer`**, so in Tailwind v4 they land *unlayered* — unlayered normal declarations beat every `@layer` (including `@layer utilities`), regardless of specificity. `.hidden{display:none}` (used by the JS filter) lives inside `@layer utilities`.
+  Verified in the built CSS (`dist/_astro/BaseLayout.*.css`): `.hidden` at offset 10858 (inside `@layer utilities{`…ends 39821), the `data-post-lang` rules at 48760 (unlayered).
+- Consequence: with `html[data-lang=en]`, the rule `html[data-lang=en] [data-post-lang=en][data-has-alternate=true]{display:block}` wins over the `.hidden` class the filter JS applies. **An English article that doesn't match the selected project/tag stays visible**, and the "Mostrando N artículos" counter disagrees with what is on screen. In Spanish mode this is invisible, which is why it survived.
+- **Fix (pick one):**
+  - Wrap the language rules in the same layer as the utility, e.g. `@layer utilities { … }` **after** Tailwind's, or
+  - Give the JS filter stronger footing: `item.style.display = show ? '' : 'none'`, or add `.post-item.hidden{display:none!important}`.
 
-### 2.2 `scripts/sync-vault.mjs` — generator never writes `translationOf`, so ES/EN pairing silently breaks on regeneration
-`scripts/sync-vault.mjs:214-229` vs `src/content.config.ts:36` and `src/lib/content.ts:42-46`
+### H2 — The vault sync can publish arbitrary private files into `public/`
+- **File:** `scripts/sync-vault.mjs:121-143` (guard at 126-130)
+- `publishAsset()` only verifies that the resolved path stays **inside the vault** (`path.relative(VAULT, abs)` doesn't start with `..`). It does not require the asset to live in the note's own folder, nor restrict the extension. Any Obsidian embed in a note — `![[secrets.pdf]]`, `![[config.json]]`, `![[…/credentials.txt]]` — is copied to `public/images/<kind>/<slug>/` and becomes publicly served.
+- The risk is highest for `blog.cover` / `blog.icon` (frontmatter values, lines 201-206 / 224-227) and for `![[…]]` embeds converted to image links (lines 158-163 → 168-171).
+- **Fix:** restrict sources to a per-note allowlist — e.g. require `path.dirname(abs)` to be inside the note's directory (or a configured `VAULT_ASSETS_DIR`), and allow only image/video extensions (`.png .jpg .jpeg .webp .gif .svg .mp4 .webm`). Treat a violation as an `errors.push` (blocking the run), not a warning.
 
-`translationOf` is in the schema and is what pairs translations today (4 EN posts carry it), but the generator's post front-matter writer emits only `title/description/pubDate/updatedDate/project/lang/tags/draft/cover`. Regenerating from the vault drops `translationOf`; grouping then falls back to the `-en` suffix heuristic in `translationKey()`. That heuristic only works by coincidence of naming convention — an EN note whose slug doesn't literally end in `-en` silently becomes its own group (no EN/ES pairing, duplicated cards in listings, `articulos` count wrong).
+---
 
-**Fix:** emit `translationOf` from the vault (e.g. `blog.translationOf`) and, as a fallback, derive it in `translationKey()` by matching `post.id` against the set of ES post ids rather than by suffix.
+## 3. MEDIUM
 
-### 2.3 `scripts/sync-vault.mjs` — `publishAsset()` copies *any* vault file into `public/`
-`scripts/sync-vault.mjs:121-143`
+### M1 — Like toggle is not atomic (race → wrong state)
+- **File:** `worker/index.ts:155-169`
+- `DELETE` then `INSERT OR IGNORE` are two separate statements. Two concurrent POSTs (double-click, two tabs) can interleave so that both observe `changes === 0` and both insert, or so that the final state contradicts the user's intent. The `INSERT OR IGNORE` also silently swallows the second writer's insert.
+- **Fix:** use `db.batch([...])` (D1 batch is transactional) performing a single conditional toggle, or model the state with an explicit `liked` column and one `INSERT … ON CONFLICT DO UPDATE`/`DO NOTHING` statement whose `changes` result determines the outcome.
 
-The only constraint is "inside the vault". A markdown link to `![[../private/api-keys.md]]` or `![[vault-notes/passwords.txt]]` will be copied to `public/images/...` and published. The path-traversal check (`rel.startsWith('..')`) is correct against the vault root, but it doesn't restrict *what* may be published.
+### M2 — No rate limiting on the public likes API
+- **File:** `worker/index.ts:116-172`
+- The fingerprint is client-supplied and unverified, so anyone can generate unlimited distinct 64-hex values and inflate any article's count, at one request per attempt. `GET` also accepts any `x-fingerprint`.
+- **Fix:** at minimum, reject fingerprints that were never issued by the server (issue a signed nonce), and/or rate-limit per IP/Cloudflare rule. Consider a per-slug cap on distinct fingerprints.
 
-**Fix:** whitelist extensions (`.png .jpg .jpeg .webp .gif .svg .avif`) and reject anything else with an error instead of a warning.
+### M3 — Worker swallows errors with no logging
+- **File:** `worker/index.ts:178-183`
+- `catch { return json({ error: 'internal' }, 500) }` discards the exception entirely, so D1 failures (schema creation, query errors) are invisible in the Cloudflare logs. This conflicts with the project's own "log errors for debugging" guidance.
+- **Fix:** `catch (e) { console.error('likes error', e); return json({error:'internal'},500); }`.
 
-### 2.4 `worker/index.ts` — likes can be inflated at will: fingerprint is client-supplied, no rate limit
-`worker/index.ts:116-172`, `src/components/LikeButton.astro:43-59`
+### M4 — `getStaticPaths` is O(n²) in articles
+- **File:** `src/pages/articulos/[slug].astro:17-21`
+- For every post it re-filters the full post list (`posts.filter`) and re-scans the group list (`groups.find`). With N articles this is 2N² operations at build time.
+- **Fix:** precompute a `Map<postId, {index, group}>` and a `Map<lang, PostEntry[]>` once before the `map`.
 
-The "one like per browser" guarantee rests on a SHA-256 the **client** computes and sends verbatim. Anyone can POST `{"slug":"x","fingerprint":"<64 random hex>"}` repeatedly; each random value is a new row (`INSERT OR IGNORE` only dedupes identical fingerprints). `isSameOrigin()` returns `true` when the `Origin` header is absent, so non-browser clients are unblocked. There is no per-IP or per-slug rate limit, and `DELETE`+`INSERT` are two separate statements (not atomic).
+### M5 — A missing posts folder silently wipes generated articles
+- **File:** `scripts/sync-vault.mjs:57-59, 86, 246-253`
+- `readNotes()` returns `[]` when the directory doesn't exist (no warning), and the cleanup loop then deletes every previously generated post **and its image directory**. A typo in `VAULT_POSTS_DIR` (or a vault not yet synced) therefore deletes the whole `src/content/posts/` set with no error.
+- **Fix:** fail fast — if `SRC_POSTS` does not exist, exit with an error (as is already done for `SRC_PROJECTS`, line 41-44) rather than treating it as "no posts". Consider also requiring an explicit `--prune` for deletions.
 
-**Fix:** add per-IP/per-fingerprint rate limiting at the Worker (e.g. Cloudflare rate limiting rule or a D1 counter), do the toggle as a single atomic statement, and/or sign the fingerprint with a server-held secret so it can't be minted arbitrarily.
+### M6 — `translationOf` is dead: the generator never emits it
+- **File:** `src/content.config.ts:36` vs `scripts/sync-vault.mjs:214-229`
+- The schema supports `post.data.translationOf`, and `src/lib/content.ts:42-46` prefers it, but the sync script writes no `translationOf` key — ES/EN pairing only works by the `-en` suffix convention. An English note whose vault slug doesn't literally end in `-en` will be published as two unrelated articles (no translation link, no `hreflang` alternate, and the likes counter splits because `translationKey()` differs).
+- **Fix:** have the sync script emit `translationOf: "<es-slug>"` when the vault note declares its translation target, and make the vault key mandatory for `blog.lang: 'en'`.
 
-### 2.5 `scripts/sync-vault.mjs` — internal anchors can break: custom `slugify()` ≠ github-slugger
-`scripts/sync-vault.mjs:47-48, 164, 167`
+### M7 — Hand-rolled slugifier diverges from Astro's `github-slugger`
+- **File:** `scripts/sync-vault.mjs:46-48, 164, 167`
+- The comment claims "Misma regla que github-slugger", but the implementation keeps `\p{Pc}` (underscore), doesn't strip emoji, and never appends the `-1`/`-2` suffix Astro adds for **duplicate headings**. Consequences: in-page links and the table of contents point at anchors that don't exist, and duplicated section headings collapse to the same slug.
+- **Fix:** import `github-slugger` (it's already a transitive Astro dependency) and use it, or document that anchors are best-effort.
 
-The comment claims "Misma regla que github-slugger", but Astro's heading ids come from github-slugger, which lowercases, strips punctuation, and **de-duplicates repeated headings with a `-1` suffix**. This implementation keeps `\p{Pc}`/`-`, doesn't de-duplicate, and drops characters github-slugger keeps. Every `[[#Section|Text]]` and `](#Section)` link in a vault note can therefore point at a non-existent id.
+---
 
-**Fix:** replicate github-slugger exactly (including the `-1`, `-2` suffix counter for repeated headings), or drop the rewrite and let the note use the id Astro actually generates.
+## 4. MINOR
 
-# 3. MEDIUM issues (consider fixing)
+- **`src/lib/content.ts:11, 24`** — `getAllProjects`/`getPublishedPosts` call `.sort()` on the array returned by `getCollection()`, mutating the possibly-shared collection cache. Use `return [...projects].sort(...)`.
+- **`src/lib/content.ts:94-98`** — reading time counts raw Markdown (code blocks, link URLs, HTML tags included); posts with large code samples report inflated times. Strip code fences and tags first.
+- **`src/pages/articulos/index.astro:82`** — the server-rendered "Mostrando N artículos" counts translation *groups*, while the DOM renders 2 cards per group (one hidden by CSS) and the JS counter counts visible cards. Align the initial count with the client behaviour, or render the count client-side only.
+- **`src/pages/articulos/index.astro:141-142`** — unknown query params are silently coerced to "all". Fine, but consider logging/`console.info` for typos; more importantly, `?proyecto=` is read but no link in the site ever produces it, so the parameter is undocumented.
+- **`src/layouts/BaseLayout.astro:87-104`** — `localStorage` is read inside inline `<head>` scripts without a `try/catch`; in privacy modes that throw on access, the theme script fails and you get a dark-mode flash. Wrap both in `try/catch`.
+- **`src/layouts/BaseLayout.astro:34`** — `<html lang>` is static (`es` for all listing pages) even when the user switches to EN via the navbar (only `data-lang` changes). Update `document.documentElement.lang` in the `langchange` handler for correct a11y/SEO.
+- **`src/components/Navbar.astro:145-149`** — the alternate lookup `link[rel="alternate"][hreflang="…"]` relies on document order; with `x-default` also present, this is fine today but brittle. Prefer `document.querySelector('link[rel="alternate"][hreflang="' + lang + '"]')` on a scoped set, or give the links explicit ids.
+- **`src/pages/sitemap.xml.ts:15-17`** — `<loc>` values are not XML-escaped and there is no `<lastmod>`. Escaping is currently moot only because slugs are constrained; add `escapeXml` for consistency with `rss.xml.ts` and consider `<lastmod>` from `updatedDate`.
+- **`src/pages/rss.xml.ts:32-44`** — the channel has no `<lastBuildDate>` and no `<language>` per item; adding `updatedDate` would let readers see edits.
+- **`src/components/TableOfContents.astro:10`** — filters to `depth === 2 || 3`; the stylesheet styles `h4`–`h6` too, so those headings are unreachable from the TOC. Either include deeper levels or drop their styling.
+- **`src/content.config.ts:8`** — `slug` duplicates the collection entry id (the file name). Either drop the field and use `entry.id`, or add a build-time check that they match, so a mismatch can't produce two routes for one project.
+- **`src/pages/proyectos/[slug].astro:26`** — `project.body` is used to decide `hasBody`; with the Content Layer API `body` is not guaranteed on all entry types. Consider `entry.rendered?.html` or a defensive optional access.
+- **`scripts/sync-vault.mjs:127`** — `rel.startsWith('..')` rejects legitimate sibling folders named e.g. `..assets`. Use `path.isAbsolute(rel) || rel.split(path.sep)[0] === '..'`.
+- **`scripts/sync-vault.mjs:181` vs `239-244`** — the manifest is read twice with two different shapes (`prevManifest` vs `previous`). Read it once and normalise.
+- **`scripts/sync-vault.mjs:57-83`** — `readNotes()` reads every file in the folder, including large PDFs/attachments that sit alongside the notes, and only skips non-`.md`. Filter to `.md` before `readFileSync` (already done) — but consider also skipping files listed in a `.gitignore`/`.obsidian` exclusion.
+- **`scripts/sync-vault.mjs:167`** — `slugify(decodeURIComponent(h))` is applied to Markdown anchors, but Astro's headings come from the *rendered* Markdown, so hand-written `[x](#my-heading)` in the vault is rewritten even when it already matches. Verify against Astro's output before rewriting.
+- **`worker/index.ts:106-114`** — `isSameOrigin` compares only `host` (ignoring scheme) and returns `true` when `Origin` is absent. Acceptable for now, but `Sec-Fetch-Site` is a stronger check, and the 405 response should carry an `Allow` header.
+- **`worker/index.ts:43-66`** — `ensureSchema()` issues DDL on every cold start even though `migrations/0001_likes.sql` exists. Prefer applying the migration once and dropping the runtime DDL.
 
-### 3.1 `src/pages/rss.xml.ts:17-29` — the feed lists ES and EN versions as separate items
-`getPublishedPosts()` returns every translation, so subscribers get each article twice (once per language), with no language marker in the item. `groupPostsByTranslation()` already exists for exactly this.
+---
 
-**Fix:** emit one `<item>` per group (or add `<language>`/`<dc:language>` and an alternate link so readers can pick).
+## Overall
 
-### 3.2 `src/lib/content.ts` / `src/components/PostCard.astro:14`, `src/pages/articulos/index.astro:98`, `src/pages/articulos/[slug].astro:44` — project links mix `id` and `slug`
-The project route is keyed by `project.data.slug` (`src/pages/proyectos/[slug].astro:17`), but the fallbacks use `post.data.project.id` (the collection **id** = file name). If a project's `slug` ever differs from its file name, `/proyectos/<id>` 404s.
-
-**Fix:** always resolve the project entry first (`getEntry(post.data.project)`) and use `project.data.slug`; drop the `?? post.data.project.id` fallbacks.
-
-### 3.3 `src/pages/articulos/index.astro:82` vs `:93-116` — count and grid disagree
-The header shows `postGroups.length` (9) while the grid renders one item **per variant** (18), with CSS hiding one per pair. After JS runs the count is recomputed correctly; without JS (or before hydration) the page claims "9 artículos" above 18 cards.
-
-**Fix:** render only the active variant server-side, or count `items` consistently.
-
-### 3.4 `src/pages/articulos/index.astro:153-171` — two competing visibility mechanisms
-Filtering toggles Tailwind's `.hidden` on the `.post-item` wrapper (layered `utilities`), while `src/styles/global.css:196-204` sets `display:none/block` on the **inner** article via *unlayered* CSS rules, which win over layered rules regardless of specificity. The two sources of truth can disagree (e.g. `.hidden` applied to the wrapper, `display:block` forced on the child). It currently works because the wrapper is the hidden element, but it's fragile.
-
-**Fix:** pick one mechanism — e.g. always toggle a `data-hidden` attribute and style it in the same unlayered block, or drop the CSS language rules and let the JS handle language too.
-
-### 3.5 `src/layouts/BaseLayout.astro:29-30` + `src/pages/proyectos/[slug].astro:42` — `og:image` uses the 96px app icon
-`image={icon ?? cover}` puts a square app icon in `og:image`/`twitter:image`, which renders as a tiny thumbnail in link previews.
-
-**Fix:** prefer `cover` for the social image and keep `icon` for the page body.
-
-### 3.6 `src/components/LikeButton.astro:43-59` — the client sends a *stable, unsalted* fingerprint
-The server stores `salt:fingerprint` hashed, but the unsalted SHA-256 of (UA, language, platform, cores, screen, TZ) reaches the server in the request, making it a linkable identifier across sessions. `worker/index.ts:82` falls back to a hardcoded salt (`'coldstart'`) when `LIKE_SALT` is unset, which makes the stored hashes dictionary-attackable.
-
-**Fix:** derive the fingerprint client-side from a random per-browser secret persisted in `localStorage` (not from stable signals), and make `LIKE_SALT` required rather than defaulted.
-
-### 3.7 `src/content.config.ts:30` — `project: reference('projects')` resolves by **id**, not by the `slug` field
-The generator validates `blog.project` against `projectSlugs` (the `slug` value) and writes `project: "<slug>"`, and it names the output file `<slug>.md`, so id == slug today. Any project whose file name ever differs from its `slug` breaks the reference at build time with a confusing error.
-
-**Fix:** validate against ids (`projects.map(p => p.id)`) and/or use `z.string()` + an explicit lookup instead of `reference()`.
-
-### 3.8 `src/pages/articulos/[slug].astro:15-36` — O(n²) work in `getStaticPaths`
-For each post it re-filters `posts` (`sameLang`) and re-scans `groups`; with a bigger archive this grows quadratically per build.
-
-**Fix:** compute `sameLang` and the group map once outside the `map` callback.
-
-# 4. MINOR suggestions (nice to have)
-
-- **`scripts/sync-vault.mjs:181` and `:240`** — the manifest is read twice with two different shapes (`prevManifest` vs `previous`); read once and normalise.
-- **`scripts/sync-vault.mjs:157`** — the "first paragraph repeats the summary" removal compares only the first *line* against the summary; multi-line summaries never match, so the summary stays duplicated at the top of the article. Compare the first paragraph (up to a blank line) instead.
-- **`scripts/sync-vault.mjs:142`** — `encodeURI()` leaves `#`, `?`, `&` unescaped, so a filename containing them produces a broken URL. Use `encodeURIComponent()` per path segment.
-- **`scripts/sync-vault.mjs:126-130`** — the vault check is lexical; a symlink inside the vault pointing outside would be copied. Resolve with `fs.realpathSync` before the containment test.
-- **`src/pages/sitemap.xml.ts:11-17`** — no `<lastmod>`, no entries for tag pages, and `SITE.url` is duplicated between `astro.config.mjs` and `src/config/site.ts` (two sources of truth for the domain). Import `Astro.site`/`SITE.url` from a single place.
-- **`src/pages/rss.xml.ts:40`** — the feed lacks per-item `<atom:link>` and a `<lastBuildDate>`; add them for validator compliance.
-- **`src/pages/index.astro:20` vs `src/pages/etiquetas/index.astro:8-14`** — the home page counts tags from `group.primary` only, the `/etiquetas` page from the union of variants; the two totals disagree when a translation adds a tag.
-- **`src/layouts/BaseLayout.astro:79-84`** — Google Fonts is a render-blocking third-party request; consider `preload` + `font-display:swap` or self-hosting (also a privacy/GDPR consideration for an EU-hosted blog).
-- **`src/layouts/BaseLayout.astro:87-93`** — `<html lang>` is `es` on list pages while `data-lang` may be `en`, so assistive tech gets a language that doesn't match the visible content. Keep them in sync.
-- **`src/styles/global.css:196-204`** — the language-visibility rules are unlayered and therefore override any later Tailwind utility on the same element; wrap them in `@layer components` to restore predictable cascade order.
-- **`wrangler.jsonc`** — no `_headers` file, so no CSP, `X-Content-Type-Options` or `Referrer-Policy`. A CSP with a per-request nonce for the inline scripts would be a good hardening step (the inline scripts in `BaseLayout`, `Navbar`, `LikeButton` will need nonces or hashes).
-- **`src/pages/articulos/index.astro:158`** — `JSON.parse(item.getAttribute('data-tags'))` can throw on malformed markup; wrap in try/catch so one bad item doesn't kill all filtering.
-- **`src/components/TableOfContents.astro:10`** — only h2/h3 are listed; h4-h6 exist in the stylesheet (`src/styles/global.css:126-138`) and would be missing from the outline.
+The codebase is in good shape: clear separation between `src/lib/content.ts` and the pages, a content-schema-driven pipeline, careful validation in the sync script, and a worker that degrades gracefully when D1 isn't configured. The two findings worth fixing before the next deploy are **H1** (the ES/EN filter silently fails in English — a user-visible bug on the busiest page) and **H2** (the sync script can publish private vault files). **M5** and **M6** are cheap fixes that prevent a future content-loss and translation-splitting incident respectively.
